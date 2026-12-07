@@ -1,0 +1,693 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101915">
+    <title>Administración | Villa_360</title>
+
+    <style>
+        :root {
+            --night: #101915;
+            --night-soft: #17241f;
+            --ivory: #f4f1e8;
+            --sage: #9bb28f;
+            --gold: #d5b772;
+            --line: rgba(213, 183, 114, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            margin: 0;
+            overflow-x: hidden;
+            background: var(--night);
+            color: var(--ivory);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        .admin-page {
+            display: grid;
+            grid-template-columns: minmax(420px, 0.78fr) minmax(520px, 1.22fr);
+            min-height: 100vh;
+            min-height: 100svh;
+        }
+
+        .form-panel {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            padding: 54px clamp(40px, 7vw, 88px);
+            background:
+                radial-gradient(circle at 15% 15%, rgba(155, 178, 143, .07), transparent 25%),
+                var(--night);
+        }
+
+        .form-panel::after {
+            position: absolute;
+            right: -1px;
+            width: 1px;
+            height: 68%;
+            background: linear-gradient(transparent, var(--gold), transparent);
+            opacity: .42;
+            content: "";
+        }
+
+        .form-inner {
+            width: 100%;
+            max-width: 390px;
+            margin: 0 auto;
+            animation: reveal-form .9s .12s both;
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 68px;
+            color: var(--ivory);
+            text-decoration: none;
+        }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            padding: 5px;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            object-fit: contain;
+            background: rgba(255, 255, 255, .04);
+        }
+
+        .brand-fallback {
+            display: none;
+            width: 46px;
+            height: 46px;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            color: var(--gold);
+            font-family: Georgia, serif;
+            font-size: 20px;
+        }
+
+        .brand-name {
+            font-family: Georgia, serif;
+            font-size: 20px;
+            letter-spacing: .03em;
+        }
+
+        .brand-name span {
+            color: var(--gold);
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--gold);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .19em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 28px;
+            height: 1px;
+            background: var(--gold);
+            content: "";
+        }
+
+        .form-inner h1 {
+            margin: 0;
+            color: var(--ivory);
+            font-family: Georgia, serif;
+            font-size: clamp(42px, 4.5vw, 58px);
+            font-weight: 500;
+            letter-spacing: -.04em;
+            line-height: 1.04;
+        }
+
+        .intro {
+            margin: 16px 0 34px;
+            color: #9aa79f;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .error {
+            margin: 0 0 18px;
+            padding: 12px 14px;
+            border: 1px solid rgba(235, 158, 145, .26);
+            border-radius: 8px;
+            background: rgba(166, 79, 64, .11);
+            color: #eab8ae;
+            font-size: 12px;
+        }
+
+        .field {
+            margin-bottom: 19px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #bcc7c0;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            height: 54px;
+            padding: 0 16px;
+            border: 1px solid rgba(255, 255, 255, .11);
+            border-radius: 7px;
+            outline: none;
+            background: rgba(255, 255, 255, .035);
+            color: white;
+            font-size: 13px;
+            transition: border .25s ease, background .25s ease, box-shadow .25s ease;
+        }
+
+        .input-wrap input::placeholder {
+            color: #66736d;
+        }
+
+        .input-wrap input:focus {
+            border-color: rgba(213, 183, 114, .65);
+            background: rgba(255, 255, 255, .055);
+            box-shadow: 0 0 0 3px rgba(213, 183, 114, .07);
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            padding: 7px;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #94a197;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .submit-button {
+            position: relative;
+            display: flex;
+            width: 100%;
+            height: 54px;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            margin-top: 28px;
+            padding: 0 18px 0 22px;
+            border: 1px solid rgba(213, 183, 114, .38);
+            border-radius: 7px;
+            background: transparent;
+            color: var(--ivory);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: color .35s ease, border-color .35s ease, transform .25s ease;
+        }
+
+        .submit-button::before {
+            position: absolute;
+            inset: 0;
+            transform: translateX(-101%);
+            background: var(--gold);
+            content: "";
+            transition: transform .45s cubic-bezier(.6, .01, .31, 1);
+        }
+
+        .submit-button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold);
+            color: var(--night);
+        }
+
+        .submit-button:hover::before {
+            transform: translateX(0);
+        }
+
+        .submit-button .arrow {
+            display: grid;
+            width: 28px;
+            height: 28px;
+            place-items: center;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            transition: transform .25s ease;
+        }
+
+        .submit-button:hover .arrow {
+            transform: translateX(3px);
+        }
+
+        .secure-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 22px;
+            color: #66756d;
+            font-size: 9px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .secure-note::before {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--sage);
+            box-shadow: 0 0 8px rgba(155, 178, 143, .7);
+            content: "";
+        }
+
+        .visual-panel {
+            position: relative;
+            min-height: 680px;
+            overflow: hidden;
+            isolation: isolate;
+            background: #3a5144;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: scale(1.08);
+            background-position: center;
+            background-size: cover;
+            transition: opacity 1.3s ease, transform 7s ease;
+        }
+
+        .slide.is-active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .slide:nth-child(1) {
+            background-image: url("{% static 'img/C4.png' %}");
+        }
+
+        .slide:nth-child(2) {
+            background-image: url("{% static 'img/santuario.jpeg' %}");
+        }
+
+        .slide:nth-child(3) {
+            background-image: url("{% static 'img/SA10.png' %}");
+        }
+
+        .visual-overlay {
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            background:
+                linear-gradient(90deg, rgba(16, 25, 21, .18), transparent 40%),
+                linear-gradient(180deg, rgba(16, 25, 21, .12), transparent 45%, rgba(16, 25, 21, .78));
+        }
+
+        .visual-frame {
+            position: absolute;
+            z-index: 2;
+            inset: 24px;
+            border: 1px solid rgba(255, 255, 255, .19);
+            pointer-events: none;
+        }
+
+        .visual-frame::before,
+        .visual-frame::after {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            content: "";
+        }
+
+        .visual-frame::before {
+            top: -1px;
+            left: -1px;
+            border-top: 2px solid var(--gold);
+            border-left: 2px solid var(--gold);
+        }
+
+        .visual-frame::after {
+            right: -1px;
+            bottom: -1px;
+            border-right: 2px solid var(--gold);
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .visual-copy {
+            position: absolute;
+            z-index: 3;
+            right: 78px;
+            bottom: 82px;
+            left: 78px;
+            max-width: 590px;
+            animation: reveal-copy .9s .3s both;
+        }
+
+        .visual-copy .edition {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            color: #dfcca1;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+        }
+
+        .edition::before {
+            width: 6px;
+            height: 6px;
+            border: 1px solid var(--gold);
+            transform: rotate(45deg);
+            content: "";
+        }
+
+        .visual-copy h2 {
+            margin: 0;
+            color: white;
+            font-family: Georgia, serif;
+            font-size: clamp(42px, 5vw, 72px);
+            font-weight: 500;
+            letter-spacing: -.04em;
+            line-height: 1;
+        }
+
+        .visual-copy p {
+            max-width: 430px;
+            margin: 18px 0 0;
+            color: rgba(255, 255, 255, .78);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .carousel-counter {
+            position: absolute;
+            z-index: 4;
+            right: 78px;
+            bottom: 31px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, .7);
+            font-size: 10px;
+        }
+
+        .counter-line {
+            width: 60px;
+            height: 1px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, .25);
+        }
+
+        .counter-progress {
+            width: 33.333%;
+            height: 100%;
+            background: var(--gold);
+            transition: transform .7s cubic-bezier(.6, .01, .31, 1);
+        }
+
+        @keyframes reveal-form {
+            from {
+                opacity: 0;
+                transform: translateX(-18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes reveal-copy {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 980px) {
+            .admin-page {
+                grid-template-columns: minmax(380px, .9fr) minmax(420px, 1.1fr);
+            }
+
+            .form-panel {
+                padding: 45px 38px;
+            }
+
+            .visual-copy {
+                right: 55px;
+                left: 55px;
+            }
+
+            .carousel-counter {
+                right: 55px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .admin-page {
+                display: flex;
+                flex-direction: column-reverse;
+            }
+
+            .visual-panel {
+                min-height: 290px;
+                height: 36vh;
+                max-height: 390px;
+            }
+
+            .visual-frame {
+                inset: 13px;
+            }
+
+            .visual-copy {
+                right: 35px;
+                bottom: 34px;
+                left: 35px;
+            }
+
+            .visual-copy h2 {
+                max-width: 450px;
+                font-size: clamp(35px, 9vw, 52px);
+            }
+
+            .visual-copy p,
+            .carousel-counter {
+                display: none;
+            }
+
+            .form-panel {
+                flex: 1;
+                min-height: 560px;
+                padding: 38px 24px;
+            }
+
+            .form-panel::after {
+                display: none;
+            }
+
+            .admin-brand {
+                margin-bottom: 36px;
+            }
+
+            .form-inner h1 {
+                font-size: 42px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="admin-page">
+        <section class="form-panel" aria-labelledby="admin-title">
+            <div class="form-inner">
+                <a class="admin-brand" href="/" aria-label="Ir a Villa_360">
+                    <img
+                        class="brand-logo"
+                        src="{% static 'img/logo.png' %}"
+                        alt="Logo de Villa_360"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+                    >
+                    <span class="brand-fallback" aria-hidden="true">V</span>
+                    <span class="brand-name">Villa<span>_360</span></span>
+                </a>
+
+                <div class="eyebrow">Panel administrativo</div>
+                <h1 id="admin-title">Acceso seguro.</h1>
+                <p class="intro">
+                    Identifícate para gestionar el contenido y los servicios de la plataforma.
+                </p>
+
+                {% if error %}
+                    <div class="error" role="alert">{{ error }}</div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="field">
+                        <label for="username">Usuario</label>
+                        <div class="input-wrap">
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Nombre de usuario"
+                                autocomplete="username"
+                                required
+                                autofocus
+                            >
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Contraseña</label>
+                        <div class="input-wrap">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Contraseña"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button
+                                class="password-toggle"
+                                id="toggle-password"
+                                type="button"
+                                aria-label="Mostrar contraseña"
+                            >Mostrar</button>
+                        </div>
+                    </div>
+
+                    <button class="submit-button" type="submit">
+                        <span>Entrar al panel</span>
+                        <span class="arrow" aria-hidden="true">→</span>
+                    </button>
+                </form>
+
+                <div class="secure-note">Conexión protegida</div>
+            </div>
+        </section>
+
+        <section class="visual-panel" aria-label="Paisajes de Villa de Allende">
+            <div class="slide is-active" role="img" aria-label="Paisaje de montaña"></div>
+            <div class="slide" role="img" aria-label="Mariposa"></div>
+            <div class="slide" role="img" aria-label="Paisaje junto a una laguna"></div>
+
+            <div class="visual-overlay"></div>
+            <div class="visual-frame"></div>
+
+            <div class="visual-copy">
+                <div class="edition">Villa de Allende · México</div>
+                <h2>Gestiona.<br>Conecta.<br>Inspira.</h2>
+                <p>Control centralizado para cuidar la esencia de Villa_360.</p>
+            </div>
+
+            <div class="carousel-counter" aria-hidden="true">
+                <span id="counter-number">01</span>
+                <div class="counter-line">
+                    <div class="counter-progress" id="counter-progress"></div>
+                </div>
+                <span>03</span>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (() => {
+            const slides = [...document.querySelectorAll('.slide')];
+            const counter = document.getElementById('counter-number');
+            const progress = document.getElementById('counter-progress');
+            const reduceMotion = window.matchMedia(
+                '(prefers-reduced-motion: reduce)'
+            ).matches;
+
+            let current = 0;
+            let timer;
+
+            function showSlide(index) {
+                current = (index + slides.length) % slides.length;
+
+                slides.forEach((slide, i) => {
+                    slide.classList.toggle('is-active', i === current);
+                });
+
+                counter.textContent = String(current + 1).padStart(2, '0');
+                progress.style.transform = `translateX(${current * 100}%)`;
+            }
+
+            function restartTimer() {
+                window.clearInterval(timer);
+
+                if (!reduceMotion) {
+                    timer = window.setInterval(() => {
+                        showSlide(current + 1);
+                    }, 5500);
+                }
+            }
+
+            const password = document.getElementById('password');
+            const togglePassword = document.getElementById('toggle-password');
+
+            togglePassword.addEventListener('click', () => {
+                const show = password.type === 'password';
+
+                password.type = show ? 'text' : 'password';
+                togglePassword.textContent = show ? 'Ocultar' : 'Mostrar';
+                togglePassword.setAttribute(
+                    'aria-label',
+                    show ? 'Ocultar contraseña' : 'Mostrar contraseña'
+                );
+            });
+
+            restartTimer();
+        })();
+    </script>
+</body>
+</html>

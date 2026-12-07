@@ -1,0 +1,1048 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emprendimientos locales | Villa 360</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            color: #243c2d;
+            background: #f3f8ed;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 12px 5%;
+            border-bottom: 1px solid #dce8d9;
+            background: rgba(243, 248, 237, .96);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #174b31;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .nav a {
+            padding: 9px 11px;
+            border-radius: 20px;
+            color: #174b31;
+            font-size: .9rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .nav a:hover,
+        .nav a:focus-visible {
+            background: #dff2d1;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            display: grid;
+            min-height: 300px;
+            place-items: center;
+            padding: 45px 20px;
+            color: #fff;
+            text-align: center;
+            background:
+                linear-gradient(110deg, rgba(15, 57, 36, .9), rgba(38, 115, 75, .7)),
+                url("{% static 'img/AR4.png' %}") center / cover;
+        }
+
+        .hero-content {
+            max-width: 760px;
+        }
+
+        .hero h1 {
+            margin: 10px 0;
+            font: 700 clamp(2.4rem, 6vw, 4rem) Georgia, serif;
+        }
+
+        .hero p {
+            line-height: 1.7;
+        }
+
+        .eyebrow {
+            font-size: .8rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .container {
+            width: min(1150px, 92%);
+            margin: auto;
+            padding: 45px 0 60px;
+        }
+
+        .intro {
+            margin: 0 auto 30px;
+            text-align: center;
+        }
+
+        .intro h2 {
+            color: #174b31;
+            font: 700 clamp(1.8rem, 4vw, 2.5rem) Georgia, serif;
+        }
+
+        .intro p {
+            color: #647568;
+            line-height: 1.7;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            overflow: hidden;
+            border: 1px solid #e1e9dd;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 10px 28px #1f412014;
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 35px #1f412028;
+        }
+
+        .card img {
+            display: block;
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            transition: transform .5s;
+        }
+
+        .card:hover img {
+            transform: scale(1.04);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card h3 {
+            margin: 0 0 9px;
+            color: #174b31;
+            font: 700 1.3rem Georgia, serif;
+        }
+
+        .card-description {
+            margin: 0 0 16px;
+            color: #647568;
+            line-height: 1.6;
+        }
+
+        .card-details {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding-top: 14px;
+            border-top: 1px solid #e8eee5;
+        }
+
+        .card-details div {
+            color: #647568;
+            font-size: .9rem;
+            line-height: 1.55;
+        }
+
+        .card-details strong {
+            color: #405748;
+        }
+
+        .map-button {
+            display: inline-flex;
+            margin-top: 17px;
+            padding: 10px 15px;
+            border: 1px solid #cfe2c9;
+            border-radius: 999px;
+            color: #174b31;
+            background: #eaf4e5;
+            font-size: .9rem;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .map-button:hover,
+        .map-button:focus-visible {
+            transform: translateY(-2px);
+            background: #dff2d1;
+        }
+
+        .card-image-placeholder {
+            display: grid;
+            height: 230px;
+            place-items: center;
+            color: #647568;
+            background: #eaf4e5;
+        }
+
+        /* CALIFICACIÓN GENERAL CON CORAZONES */
+        .calificacion {
+            position: relative;
+            overflow: hidden;
+            margin-top: 18px;
+            padding: 16px 12px;
+            border-top: 1px solid #eee1e4;
+            border-radius: 14px;
+            background: #fff7f8;
+            text-align: center;
+        }
+
+        .calificacion-titulo {
+            display: block;
+            margin-bottom: 8px;
+            color: #6e2635;
+            font-size: .95rem;
+            font-weight: 800;
+        }
+
+        .resumen-calificacion {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 10px;
+        }
+
+        .calificacion-numero {
+            color: #243c2d;
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .corazones-promedio {
+            display: inline-flex;
+            gap: 1px;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .corazon-promedio {
+            color: #d8cfd1;
+        }
+
+        .corazon-promedio.completo {
+            color: #d9002b;
+        }
+
+        .corazon-promedio.medio {
+            background: linear-gradient(90deg, #d9002b 50%, #d8cfd1 50%);
+            background-clip: text;
+            color: transparent;
+        }
+
+        .total-calificaciones {
+            color: #647568;
+            font-size: .8rem;
+        }
+
+        .corazones-votacion {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .corazon-voto {
+            position: relative;
+            z-index: 2;
+            padding: 0 3px;
+            border: 0;
+            background: transparent;
+            color: #d9002b;
+            font-size: 34px;
+            line-height: 1;
+            cursor: pointer;
+            transition: transform .2s ease, color .2s ease;
+        }
+
+        .corazon-voto:hover,
+        .corazon-voto:focus-visible {
+            color: #ff1744;
+            transform: scale(1.2);
+        }
+
+        .corazon-voto:focus-visible {
+            outline: 2px solid #6e2635;
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        .corazon-voto.seleccionado {
+            color: #d9002b;
+            transform: scale(1.1);
+        }
+
+        .corazon-voto:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+
+        .mensaje-calificacion,
+        .voto-usuario {
+            position: relative;
+            z-index: 2;
+            margin: 8px 0 0;
+            color: #8b4050;
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .voto-usuario:empty {
+            display: none;
+        }
+
+        .mensaje-calificacion a {
+            color: #6e2635;
+            font-weight: 800;
+        }
+
+        .corazon-volando {
+            position: absolute;
+            z-index: 5;
+            pointer-events: none;
+            color: #e00032;
+            font-size: 20px;
+            animation: explosionCorazon 1.4s ease-out forwards;
+        }
+
+        @keyframes explosionCorazon {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(.3) rotate(0deg);
+            }
+
+            45% {
+                opacity: 1;
+                transform:
+                    translate(var(--x), var(--y))
+                    scale(1.3)
+                    rotate(20deg);
+            }
+
+            100% {
+                opacity: 0;
+                transform:
+                    translate(var(--x-final), var(--y-final))
+                    scale(.7)
+                    rotate(45deg);
+            }
+        }
+
+        footer {
+            padding: 22px;
+            background: #174b31;
+            color: #e2f1e4;
+            text-align: center;
+        }
+
+        footer p {
+            margin: 0;
+        }
+
+        @media (max-width: 700px) {
+            .site-header {
+                position: static;
+            }
+
+            .hero {
+                min-height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .corazon-voto {
+                font-size: 30px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+
+            .corazon-volando {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body
+    data-rating-api-url="{% url 'calificaciones_api' %}"
+    data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+    data-login-url="{% url 'login' %}"
+>
+    <form id="csrf-form" hidden>
+        {% csrf_token %}
+    </form>
+
+    <header class="site-header">
+        <a class="brand" href="{% url 'home' %}">
+            <img src="{% static 'img/logo.png' %}" alt="Logo de Villa 360">
+            <span>Villa 360</span>
+        </a>
+
+        <nav class="nav" aria-label="Navegación principal">
+            <a href="{% url 'home' %}">Inicio</a>
+            <a href="{% url 'destinos' %}">Destinos</a>
+            <a href="{% url 'gastronomia' %}">Gastronomía</a>
+            <a href="{% url 'galerias' %}">Galería</a>
+            <a href="{% url 'emprendimientos' %}">Emprendimientos</a>
+            <a href="{% url 'hospedaje' %}">Hospedaje</a>
+            <a href="{% url 'contacto' %}">Contacto</a>
+            <a href="{% url 'preguntas_frecuentes' %}">Preguntas frecuentes</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">Talento local</span>
+            <h1>Emprendimientos</h1>
+            <p>
+                Conoce y apoya los productos creados por emprendedores
+                de la región.
+            </p>
+        </div>
+    </section>
+
+    <main class="container">
+        <header class="intro">
+            <h2>Hecho con identidad</h2>
+            <p>
+                Artesanías, textiles, ropa y accesorios elaborados
+                con creatividad y dedicación.
+            </p>
+        </header>
+
+        <section class="grid" id="entrepreneurship-grid" aria-label="Emprendimientos locales">
+            <!-- ARTESANÍAS -->
+            <article class="card" data-item-id="emprendimiento-artesanias">
+                <img
+                    src="{% static 'img/hechasamano.jpeg' %}"
+                    alt="Artesanías hechas a mano"
+                    loading="lazy"
+                >
+
+                <div class="card-body">
+                    <h3>Artesanías</h3>
+                    <p class="card-description">
+                        Decoraciones y piezas hechas a mano con madera,
+                        barro y fibras naturales.
+                    </p>
+
+                    <div class="card-details">
+                        <div>
+                            <strong>Artesano:</strong>
+                            María Guadalupe Hernández, artesana de San José.
+                        </div>
+                        <div>
+                            <strong>Experiencia:</strong>
+                            Elaboración artesanal desde hace 15 años.
+                        </div>
+                        <div>
+                            <strong>Elaboración:</strong>
+                            Tallado, pintado y acabado manual con productos resistentes.
+                        </div>
+                        <div>
+                            <strong>Ubicación:</strong>
+                            Barrio de San José, Villa de Allende.
+                        </div>
+                    </div>
+
+                    <a
+                        class="map-button"
+                        href="https://www.google.com/maps/search/?api=1&query=Artesanias+San+Jose+Villa+de+Allende+Estado+de+Mexico"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Ver artesanías en el mapa →
+                    </a>
+                </div>
+            </article>
+
+            <!-- TELAS -->
+            <article class="card" data-item-id="emprendimiento-telas">
+                <img
+                    src="{% static 'img/AR2.png' %}"
+                    alt="Textiles artesanales"
+                    loading="lazy"
+                >
+
+                <div class="card-body">
+                    <h3>Telas</h3>
+                    <p class="card-description">
+                        Textiles con diseños regionales elaborados
+                        en pequeñas cantidades.
+                    </p>
+
+                    <div class="card-details">
+                        <div>
+                            <strong>Artesana:</strong>
+                            Josefina Martínez García, tejedora local.
+                        </div>
+                        <div>
+                            <strong>Experiencia:</strong>
+                            12 años dedicados al tejido y diseño textil.
+                        </div>
+                        <div>
+                            <strong>Elaboración:</strong>
+                            Tejido manual, tinte textil y bordado tradicional.
+                        </div>
+                        <div>
+                            <strong>Ubicación:</strong>
+                            Centro de Villa de Allende.
+                        </div>
+                    </div>
+
+                    <a
+                        class="map-button"
+                        href="https://www.google.com/maps/search/?api=1&query=Textiles+artesanales+Centro+Villa+de+Allende+Estado+de+Mexico"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Ver textiles en el mapa →
+                    </a>
+                </div>
+            </article>
+
+            <!-- ROPA -->
+            <article class="card" data-item-id="emprendimiento-ropa">
+                <img
+                    src="{% static 'img/AR3.png' %}"
+                    alt="Ropa artesanal"
+                    loading="lazy"
+                >
+
+                <div class="card-body">
+                    <h3>Ropa</h3>
+                    <p class="card-description">
+                        Prendas originales bordadas y confeccionadas
+                        por artesanos locales.
+                    </p>
+
+                    <div class="card-details">
+                        <div>
+                            <strong>Artesana:</strong>
+                            Lucía Ramírez Flores, diseñadora y confeccionista.
+                        </div>
+                        <div>
+                            <strong>Experiencia:</strong>
+                            10 años creando ropa artesanal.
+                        </div>
+                        <div>
+                            <strong>Elaboración:</strong>
+                            Corte, costura y bordado a mano.
+                        </div>
+                        <div>
+                            <strong>Ubicación:</strong>
+                            Plaza principal de Villa de Allende.
+                        </div>
+                    </div>
+
+                    <a
+                        class="map-button"
+                        href="https://www.google.com/maps/search/?api=1&query=Ropa+artesanal+Plaza+Principal+Villa+de+Allende"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Ver ropa en el mapa →
+                    </a>
+                </div>
+            </article>
+
+            <!-- BOLSOS -->
+            <article class="card" data-item-id="emprendimiento-bolsos">
+                <img
+                    src="{% static 'img/AR4.png' %}"
+                    alt="Bolsos artesanales"
+                    loading="lazy"
+                >
+
+                <div class="card-body">
+                    <h3>Bolsos</h3>
+                    <p class="card-description">
+                        Bolsos funcionales elaborados con telas resistentes
+                        y detalles bordados.
+                    </p>
+
+                    <div class="card-details">
+                        <div>
+                            <strong>Artesano:</strong>
+                            Roberto Sánchez López, artesano textil.
+                        </div>
+                        <div>
+                            <strong>Experiencia:</strong>
+                            8 años diseñando y confeccionando bolsos.
+                        </div>
+                        <div>
+                            <strong>Elaboración:</strong>
+                            Corte, costura reforzada y bordado manual.
+                        </div>
+                        <div>
+                            <strong>Ubicación:</strong>
+                            Mercado local de Villa de Allende.
+                        </div>
+                    </div>
+
+                    <a
+                        class="map-button"
+                        href="https://www.google.com/maps/search/?api=1&query=Mercado+local+Villa+de+Allende+Estado+de+Mexico"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Ver mercado en el mapa →
+                    </a>
+                </div>
+            </article>
+
+            <!-- ACCESORIOS -->
+            <article class="card" data-item-id="emprendimiento-accesorios">
+                <img
+                    src="{% static 'img/AR5.png' %}"
+                    alt="Accesorios artesanales"
+                    loading="lazy"
+                >
+
+                <div class="card-body">
+                    <h3>Accesorios</h3>
+                    <p class="card-description">
+                        Pulseras, collares y pendientes elaborados
+                        por artesanas locales.
+                    </p>
+
+                    <div class="card-details">
+                        <div>
+                            <strong>Artesana:</strong>
+                            Carmen López Torres, creadora de accesorios.
+                        </div>
+                        <div>
+                            <strong>Experiencia:</strong>
+                            7 años creando piezas artesanales.
+                        </div>
+                        <div>
+                            <strong>Elaboración:</strong>
+                            Ensamble manual con cuentas, metales y fibras naturales.
+                        </div>
+                        <div>
+                            <strong>Ubicación:</strong>
+                            Chalmita, Villa de Allende.
+                        </div>
+                    </div>
+
+                    <a
+                        class="map-button"
+                        href="https://www.google.com/maps/search/?api=1&query=Accesorios+artesanales+Chalmita+Villa+de+Allende"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Ver accesorios en el mapa →
+                    </a>
+                </div>
+            </article>
+
+            <!-- EMPRENDIMIENTOS REGISTRADOS -->
+            {% for producto in productos %}
+                {% if producto.categoria == "emprendimiento" or producto.categoria == "emprendimientos" %}
+                    <article
+                        class="card"
+                        data-item-id="emprendimiento-producto-{{ producto.id }}"
+                    >
+                        {% if producto.imagen %}
+                            <img
+                                src="{{ producto.imagen.url }}"
+                                alt="{{ producto.nombre }}"
+                                loading="lazy"
+                            >
+                        {% else %}
+                            <div class="card-image-placeholder">
+                                Imagen no disponible
+                            </div>
+                        {% endif %}
+
+                        <div class="card-body">
+                            <h3>{{ producto.nombre }}</h3>
+                            <p class="card-description">
+                                {{ producto.descripcion|default:"Producto artesanal elaborado por un emprendedor local." }}
+                            </p>
+
+                            <div class="card-details">
+                                <div>
+                                    <strong>Artesano:</strong>
+                                    Artesano o artesana local por confirmar.
+                                </div>
+                                <div>
+                                    <strong>Experiencia:</strong>
+                                    Información por confirmar.
+                                </div>
+                                <div>
+                                    <strong>Elaboración:</strong>
+                                    Producto elaborado de forma artesanal.
+                                </div>
+                                <div>
+                                    <strong>Ubicación:</strong>
+                                    {{ producto.direccion|default:"Villa de Allende, Estado de México." }}
+                                </div>
+                            </div>
+
+                            <a
+                                class="map-button"
+                                href="https://www.google.com/maps/search/?api=1&query={{ producto.nombre|urlencode }}+Villa+de+Allende+Estado+de+Mexico"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Ver ubicación en el mapa →
+                            </a>
+                        </div>
+                    </article>
+                {% endif %}
+            {% endfor %}
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Villa 360. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        const csrfInput = document.querySelector(
+            '#csrf-form [name="csrfmiddlewaretoken"]'
+        );
+        const csrfToken = csrfInput ? csrfInput.value : "";
+
+        const apiUrl = document.body.dataset.ratingApiUrl;
+        const isAuthenticated =
+            document.body.dataset.authenticated === "true";
+        const loginUrl = document.body.dataset.loginUrl;
+
+        function mostrarEstadisticas(panel, stats) {
+            const puntuacion = Number(stats.promedio || 0);
+            const total = Number(stats.total || 0);
+            const puntuacionVisual = Math.round(puntuacion * 2) / 2;
+
+            panel.querySelector(".calificacion-numero").textContent =
+                puntuacion.toFixed(1);
+
+            panel.querySelector(".total-calificaciones").textContent =
+                `(${total} ${total === 1 ? "calificación" : "calificaciones"})`;
+
+            panel.querySelectorAll(".corazon-promedio").forEach(
+                (corazon, indice) => {
+                    const posicion = indice + 1;
+                    corazon.classList.remove("completo", "medio");
+
+                    if (puntuacionVisual >= posicion) {
+                        corazon.textContent = "♥";
+                        corazon.classList.add("completo");
+                    } else if (puntuacionVisual >= posicion - 0.5) {
+                        corazon.textContent = "♥";
+                        corazon.classList.add("medio");
+                    } else {
+                        corazon.textContent = "♡";
+                    }
+                }
+            );
+        }
+
+        function pintarVotoUsuario(panel, puntuacion) {
+            panel.querySelectorAll(".corazon-voto").forEach(boton => {
+                const seleccionado =
+                    Number(boton.dataset.rating) <= puntuacion;
+
+                boton.textContent = seleccionado ? "♥" : "♡";
+                boton.classList.toggle("seleccionado", seleccionado);
+            });
+        }
+
+        function crearCorazones(panel) {
+            const contenedor = panel.querySelector(".lluvia-corazones");
+
+            for (let i = 0; i < 22; i++) {
+                const corazon = document.createElement("span");
+                corazon.className = "corazon-volando";
+                corazon.textContent = "♥";
+
+                const x = Math.random() * 180 - 90;
+                const y = -(Math.random() * 80 + 20);
+                const xFinal = Math.random() * 320 - 160;
+                const yFinal = -(Math.random() * 190 + 70);
+
+                corazon.style.left = "50%";
+                corazon.style.top = "50%";
+                corazon.style.setProperty("--x", `${x}px`);
+                corazon.style.setProperty("--y", `${y}px`);
+                corazon.style.setProperty("--x-final", `${xFinal}px`);
+                corazon.style.setProperty("--y-final", `${yFinal}px`);
+                corazon.style.animationDelay =
+                    `${Math.random() * 0.25}s`;
+
+                contenedor.appendChild(corazon);
+                setTimeout(() => corazon.remove(), 1800);
+            }
+        }
+
+        function crearPanelCalificacion(card) {
+            const itemId = card.dataset.itemId;
+            const body = card.querySelector(".card-body");
+
+            if (!itemId || !body) {
+                return null;
+            }
+
+            const panel = document.createElement("div");
+            panel.className = "calificacion";
+            panel.dataset.itemId = itemId;
+
+            const titulo = document.createElement("span");
+            titulo.className = "calificacion-titulo";
+            titulo.textContent = "Calificación";
+
+            const resumen = document.createElement("div");
+            resumen.className = "resumen-calificacion";
+            resumen.setAttribute("aria-live", "polite");
+
+            const numero = document.createElement("span");
+            numero.className = "calificacion-numero";
+            numero.textContent = "0.0";
+
+            const corazonesPromedio = document.createElement("span");
+            corazonesPromedio.className = "corazones-promedio";
+            corazonesPromedio.setAttribute(
+                "aria-label",
+                "Calificación general en corazones"
+            );
+
+            for (let i = 0; i < 5; i++) {
+                const corazon = document.createElement("span");
+                corazon.className = "corazon-promedio";
+                corazon.textContent = "♡";
+                corazonesPromedio.appendChild(corazon);
+            }
+
+            const total = document.createElement("span");
+            total.className = "total-calificaciones";
+            total.textContent = "(0 calificaciones)";
+
+            resumen.append(numero, corazonesPromedio, total);
+
+            const grupoVotacion = document.createElement("div");
+            grupoVotacion.className = "corazones-votacion";
+            grupoVotacion.setAttribute("role", "group");
+            grupoVotacion.setAttribute(
+                "aria-label",
+                "Califica este emprendimiento del 1 al 5 corazones"
+            );
+
+            for (let rating = 1; rating <= 5; rating++) {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "corazon-voto";
+                boton.dataset.rating = String(rating);
+                boton.textContent = "♡";
+                boton.setAttribute(
+                    "aria-label",
+                    `${rating} ${rating === 1 ? "corazón" : "corazones"}`
+                );
+                grupoVotacion.appendChild(boton);
+            }
+
+            const mensaje = document.createElement("p");
+            mensaje.className = "mensaje-calificacion";
+            mensaje.setAttribute("aria-live", "polite");
+            mensaje.textContent = "¡Califica este emprendimiento! ❤️";
+
+            const votoUsuario = document.createElement("p");
+            votoUsuario.className = "voto-usuario";
+            votoUsuario.setAttribute("aria-live", "polite");
+
+            const lluvia = document.createElement("div");
+            lluvia.className = "lluvia-corazones";
+            lluvia.setAttribute("aria-hidden", "true");
+
+            panel.append(
+                titulo,
+                resumen,
+                grupoVotacion,
+                mensaje,
+                votoUsuario,
+                lluvia
+            );
+
+            body.appendChild(panel);
+            return panel;
+        }
+
+        async function cargarCalificacion(panel) {
+            const parametros = new URLSearchParams({
+                item_id: panel.dataset.itemId
+            });
+
+            try {
+                const respuesta = await fetch(
+                    `${apiUrl}?${parametros.toString()}`
+                );
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        datos.error || "No se pudo cargar la calificación."
+                    );
+                }
+
+                mostrarEstadisticas(panel, datos.stats);
+
+                if (datos.usuario_voto) {
+                    const voto = Number(datos.usuario_voto);
+                    pintarVotoUsuario(panel, voto);
+                    panel.querySelector(".voto-usuario").textContent =
+                        `Tu voto guardado: ${voto} ` +
+                        `${voto === 1 ? "corazón" : "corazones"}`;
+                }
+            } catch (error) {
+                console.error(error);
+                panel.querySelector(".calificacion-numero").textContent = "—";
+                panel.querySelector(".total-calificaciones").textContent =
+                    "No disponible";
+            }
+        }
+
+        async function guardarVoto(panel, boton) {
+            const rating = Number(boton.dataset.rating);
+            const botones = panel.querySelectorAll(".corazon-voto");
+            const mensaje = panel.querySelector(".mensaje-calificacion");
+
+            botones.forEach(elemento => {
+                elemento.disabled = true;
+            });
+
+            try {
+                const respuesta = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({
+                        item_id: panel.dataset.itemId,
+                        rating: rating
+                    })
+                });
+
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        datos.error || "No se pudo guardar tu calificación."
+                    );
+                }
+
+                mostrarEstadisticas(panel, datos.stats);
+                pintarVotoUsuario(panel, rating);
+
+                mensaje.textContent = "¡Gracias por tu calificación! ❤️";
+                panel.querySelector(".voto-usuario").textContent =
+                    `Tu voto guardado: ${rating} ` +
+                    `${rating === 1 ? "corazón" : "corazones"}`;
+
+                crearCorazones(panel);
+            } catch (error) {
+                console.error(error);
+                mensaje.textContent = error.message;
+            } finally {
+                botones.forEach(elemento => {
+                    elemento.disabled = false;
+                });
+            }
+        }
+
+        document
+            .querySelectorAll("#entrepreneurship-grid .card")
+            .forEach(card => {
+                const panel = crearPanelCalificacion(card);
+
+                if (!panel) {
+                    return;
+                }
+
+                cargarCalificacion(panel);
+
+                const botones = panel.querySelectorAll(".corazon-voto");
+
+                if (!isAuthenticated) {
+                    const mensaje = panel.querySelector(
+                        ".mensaje-calificacion"
+                    );
+
+                    mensaje.textContent = "Inicia sesión para calificar. ";
+
+                    const enlace = document.createElement("a");
+                    enlace.href = loginUrl;
+                    enlace.textContent = "Iniciar sesión";
+                    mensaje.appendChild(enlace);
+
+                    botones.forEach(boton => {
+                        boton.disabled = true;
+                        boton.title = "Inicia sesión para calificar";
+                    });
+
+                    return;
+                }
+
+                botones.forEach(boton => {
+                    boton.addEventListener("click", () => {
+                        guardarVoto(panel, boton);
+                    });
+                });
+            });
+    </script>
+</body>
+</html>

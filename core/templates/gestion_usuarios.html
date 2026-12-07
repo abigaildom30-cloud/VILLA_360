@@ -1,0 +1,827 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f8f3">
+    <title>Gestión de Usuarios - Villa 360</title>
+
+    <style>
+        :root {
+            --background: #f7f8f3;
+            --surface: #ffffff;
+            --surface-soft: #f1f5ee;
+            --green: #355b45;
+            --green-dark: #274635;
+            --gold: #bd9652;
+            --gold-light: #f5eddd;
+            --text: #26342b;
+            --muted: #748078;
+            --border: #e3e9e1;
+            --danger: #b95d55;
+            --heart: #d9002b;
+            --bar-background: #f2e8dc;
+            --shadow: 0 16px 45px rgba(48, 71, 54, 0.09);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(
+                    ellipse at 10% 5%,
+                    rgba(196, 216, 190, 0.38),
+                    transparent 34rem
+                ),
+                radial-gradient(
+                    ellipse at 95% 25%,
+                    rgba(240, 224, 192, 0.42),
+                    transparent 30rem
+                ),
+                var(--background);
+        }
+
+        .page-shell {
+            width: min(1100px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 22px 0;
+            border-bottom: 1px solid var(--border);
+            animation: fade-down 700ms ease both;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--green-dark);
+            font-size: .95rem;
+            font-weight: 750;
+            letter-spacing: .08em;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border: 1px solid rgba(189, 150, 82, .35);
+            border-radius: 14px;
+            color: var(--green);
+            background: linear-gradient(145deg, #fff, var(--gold-light));
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(48, 71, 54, .08);
+        }
+
+        .admin-label {
+            color: var(--muted);
+            font-size: .85rem;
+            letter-spacing: .03em;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(44px, 8vw, 78px) 0 42px;
+            animation: fade-up 800ms 100ms ease both;
+        }
+
+        .hero::after {
+            position: absolute;
+            z-index: -1;
+            top: 8px;
+            right: 4%;
+            width: 190px;
+            height: 190px;
+            border: 1px solid rgba(53, 91, 69, .12);
+            border-radius: 50%;
+            box-shadow:
+                0 0 0 28px rgba(53, 91, 69, .035),
+                0 0 0 58px rgba(189, 150, 82, .045);
+            content: "";
+            animation: slow-spin 35s linear infinite;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 15px;
+            color: var(--green);
+            font-size: .74rem;
+            font-weight: 750;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 25px;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--gold);
+            content: "";
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            max-width: 700px;
+            margin-bottom: 14px;
+            color: var(--green-dark);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 400;
+            letter-spacing: -.045em;
+            line-height: 1.05;
+        }
+
+        h1 span {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .hero-description {
+            max-width: 580px;
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 1.04rem;
+            line-height: 1.75;
+        }
+
+        .panel {
+            overflow: hidden;
+            margin-bottom: 36px;
+            border: 1px solid rgba(221, 229, 218, .95);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .95);
+            box-shadow: var(--shadow);
+            animation: fade-up 800ms 220ms ease both;
+        }
+
+        .panel:last-of-type {
+            margin-bottom: 66px;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 25px 28px 22px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, #fff, #fbfcf8);
+        }
+
+        .section-kicker {
+            margin-bottom: 8px;
+            color: var(--gold);
+            font-size: .7rem;
+            font-weight: 750;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            margin-bottom: 0;
+            color: var(--green-dark);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.6rem;
+            font-weight: 400;
+        }
+
+        .panel-caption {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: .88rem;
+        }
+
+        /* Resumen general de calificaciones */
+        .rating-summary {
+            display: grid;
+            grid-template-columns: minmax(150px, .7fr) minmax(260px, 1.3fr);
+            gap: 30px;
+            align-items: center;
+            padding: 28px;
+        }
+
+        .rating-score {
+            text-align: center;
+        }
+
+        .rating-score-number {
+            display: block;
+            color: var(--text);
+            font-size: clamp(3.5rem, 8vw, 5rem);
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .rating-score-hearts {
+            margin-top: 8px;
+            color: var(--heart);
+            font-size: 1.45rem;
+            letter-spacing: 2px;
+        }
+
+        .rating-score-caption {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: .86rem;
+        }
+
+        .rating-breakdown {
+            display: grid;
+            gap: 10px;
+        }
+
+        .rating-row {
+            display: grid;
+            grid-template-columns: 18px 22px minmax(80px, 1fr) 42px;
+            gap: 9px;
+            align-items: center;
+            color: var(--muted);
+            font-size: .82rem;
+        }
+
+        .rating-row-heart {
+            color: var(--heart);
+            font-size: 1rem;
+        }
+
+        .rating-bar {
+            height: 11px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--bar-background);
+        }
+
+        .rating-bar-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: var(--heart);
+            transition: width .4s ease;
+        }
+
+        .rating-row-count {
+            color: var(--text);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .rating-empty {
+            padding: 24px;
+            margin: 0;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        /* Tabla */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 17px 22px;
+            border-bottom: 1px solid #edf0eb;
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--green-dark);
+            background: var(--surface-soft);
+            font-size: .7rem;
+            font-weight: 750;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            color: var(--text);
+            font-size: .9rem;
+        }
+
+        tbody tr {
+            transition: background-color 220ms ease;
+            animation: row-appear 550ms ease both;
+        }
+
+        tbody tr:hover {
+            background-color: #f8faf6;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .user-cell {
+            display: flex;
+            min-width: 180px;
+            align-items: center;
+            gap: 12px;
+            color: var(--green-dark);
+            font-weight: 650;
+        }
+
+        .user-avatar {
+            display: grid;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            place-items: center;
+            border: 1px solid rgba(189, 150, 82, .3);
+            border-radius: 13px;
+            color: var(--green);
+            background: linear-gradient(145deg, #fff, var(--gold-light));
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+        }
+
+        .email-cell {
+            color: var(--muted);
+            overflow-wrap: anywhere;
+        }
+
+        .rating-list {
+            display: grid;
+            gap: 8px;
+            min-width: 190px;
+        }
+
+        .rating-item {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fbfcf8;
+        }
+
+        .rating-name {
+            display: block;
+            margin-bottom: 3px;
+            color: var(--green-dark);
+            font-size: .82rem;
+            font-weight: 700;
+        }
+
+        .rating-value {
+            color: #a76f13;
+            font-size: .82rem;
+            font-weight: 750;
+        }
+
+        .no-ratings {
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
+        .actions {
+            min-width: 170px;
+            white-space: nowrap;
+        }
+
+        .action-link {
+            display: inline-flex;
+            min-height: 36px;
+            align-items: center;
+            justify-content: center;
+            margin: 3px;
+            padding: 8px 12px;
+            border: 1px solid rgba(53, 91, 69, .22);
+            border-radius: 8px;
+            color: var(--green);
+            background: #f4f8f2;
+            font-family: inherit;
+            font-size: .8rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition:
+                color 200ms ease,
+                background-color 200ms ease,
+                border-color 200ms ease,
+                transform 200ms ease;
+        }
+
+        .action-link:hover {
+            transform: translateY(-1px);
+            border-color: var(--green);
+            color: #fff;
+            background: var(--green);
+        }
+
+        .action-link.delete {
+            border-color: rgba(185, 93, 85, .24);
+            color: var(--danger);
+            background: #fff7f5;
+        }
+
+        .action-link.delete:hover {
+            border-color: var(--danger);
+            color: #fff;
+            background: var(--danger);
+        }
+
+        .delete-form {
+            display: inline;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid rgba(189, 150, 82, .65);
+            outline-offset: 3px;
+        }
+
+        .empty-state {
+            padding: 42px 20px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .empty-icon {
+            display: grid;
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 14px;
+            place-items: center;
+            border: 1px solid rgba(189, 150, 82, .25);
+            border-radius: 15px;
+            color: var(--gold);
+            background: var(--gold-light);
+            font-size: 1.3rem;
+        }
+
+        footer {
+            padding: 22px 0 28px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: .82rem;
+            text-align: center;
+        }
+
+        footer p {
+            margin: 0;
+        }
+
+        @keyframes fade-up {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fade-down {
+            from {
+                opacity: 0;
+                transform: translateY(-12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes row-appear {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slow-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .page-shell {
+                width: min(100% - 24px, 1100px);
+            }
+
+            .topbar {
+                padding: 17px 0;
+            }
+
+            .admin-label {
+                font-size: .75rem;
+                text-align: right;
+            }
+
+            .hero {
+                padding: 48px 0 32px;
+            }
+
+            .hero::after {
+                top: 20px;
+                right: -85px;
+                width: 155px;
+                height: 155px;
+            }
+
+            .hero-description {
+                font-size: .95rem;
+            }
+
+            .panel-heading {
+                padding: 21px 19px 18px;
+            }
+
+            .rating-summary {
+                grid-template-columns: 1fr;
+                gap: 22px;
+                padding: 22px 18px;
+            }
+
+            th,
+            td {
+                padding: 13px 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <a
+                class="brand"
+                href="#"
+                aria-label="Villa 360, panel de administración"
+            >
+                <span class="brand-mark" aria-hidden="true">V</span>
+                <span>Villa 360</span>
+            </a>
+
+            <span class="admin-label">Panel de administración</span>
+        </header>
+
+        <main>
+            <section class="hero" aria-labelledby="page-title">
+                <p class="eyebrow">Administración de cuentas</p>
+
+                <h1 id="page-title">
+                    Gestión de <span>Usuarios</span>
+                </h1>
+
+                <p class="hero-description">
+                    Consulta y administra las cuentas registradas
+                    en Villa 360 desde un solo lugar.
+                </p>
+            </section>
+
+            <!-- Resumen general de calificaciones -->
+            <section class="panel" aria-labelledby="ratings-title">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-kicker">Opiniones de usuarios</p>
+                        <h2 id="ratings-title">Calificaciones y opiniones</h2>
+                        <p class="panel-caption">
+                            Resumen de las calificaciones registradas en la aplicación.
+                        </p>
+                    </div>
+                </div>
+
+                {% if total_votos %}
+                    <div class="rating-summary">
+                        <div class="rating-score">
+                            <span class="rating-score-number">
+                                {{ puntuacion_general|floatformat:1 }}
+                            </span>
+
+                            <div
+                                class="rating-score-hearts"
+                                aria-label="Calificación general sobre cinco"
+                            >
+                                {% if puntuacion_general >= 1 %}♥{% else %}♡{% endif %}
+                                {% if puntuacion_general >= 2 %}♥{% else %}♡{% endif %}
+                                {% if puntuacion_general >= 3 %}♥{% else %}♡{% endif %}
+                                {% if puntuacion_general >= 4 %}♥{% else %}♡{% endif %}
+                                {% if puntuacion_general >= 5 %}♥{% else %}♡{% endif %}
+                            </div>
+
+                            <p class="rating-score-caption">
+                                {{ total_votos }}
+                                {% if total_votos == 1 %}
+                                    calificación
+                                {% else %}
+                                    calificaciones
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        <div
+                            class="rating-breakdown"
+                            aria-label="Distribución de calificaciones"
+                        >
+                            {% for fila in distribucion_calificaciones %}
+                                <div class="rating-row">
+                                    <span>{{ fila.valor }}</span>
+                                    <span class="rating-row-heart" aria-hidden="true">♥</span>
+
+                                    <div
+                                        class="rating-bar"
+                                        role="progressbar"
+                                        aria-label="{{ fila.valor }} corazones"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100"
+                                        aria-valuenow="{{ fila.porcentaje }}"
+                                    >
+                                        <div
+                                            class="rating-bar-fill"
+                                            data-porcentaje="{{ fila.porcentaje }}"
+                                        ></div>
+                                    </div>
+
+                                    <span class="rating-row-count">
+                                        {{ fila.cantidad }}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="rating-empty">
+                        Aún no se han registrado calificaciones.
+                    </p>
+                {% endif %}
+            </section>
+
+            <!-- Tabla de usuarios -->
+            <section class="panel" aria-labelledby="users-title">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-kicker">Directorio</p>
+                        <h2 id="users-title">Usuarios registrados</h2>
+                        <p class="panel-caption">
+                            Información, calificaciones y acciones
+                            de las cuentas de usuario.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Usuario</th>
+                                <th scope="col">Correo electrónico</th>
+                                <th scope="col">Calificaciones de hospedaje</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for usuario in usuarios %}
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <span class="user-avatar" aria-hidden="true">
+                                                {{ usuario.username|first }}
+                                            </span>
+                                            <span>{{ usuario.username }}</span>
+                                        </div>
+                                    </td>
+
+                                    <td class="email-cell">
+                                        {{ usuario.email|default:"Sin correo registrado" }}
+                                    </td>
+
+                                    <td>
+                                        {% with calificaciones=usuario.calificaciones.all %}
+                                            {% if calificaciones %}
+                                                <div class="rating-list">
+                                                    {% for calificacion in calificaciones %}
+                                                        <div class="rating-item">
+                                                            <span class="rating-name">
+                                                                {% if calificacion.item_id == "cabanas-arriaga" %}
+                                                                    Cabañas Arriaga
+                                                                {% elif calificacion.item_id == "hotel-villa-360" %}
+                                                                    Hotel Villa 360
+                                                                {% elif calificacion.item_id == "posada-victoria" %}
+                                                                    Posada Victoria
+                                                                {% elif calificacion.item_id|slice:":9" == "producto-" %}
+                                                                    Hospedaje local ({{ calificacion.item_id }})
+                                                                {% else %}
+                                                                    {{ calificacion.item_id }}
+                                                                {% endif %}
+                                                            </span>
+
+                                                            <span class="rating-value">
+                                                                {{ calificacion.valor }} / 5 corazones
+                                                            </span>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <span class="no-ratings">
+                                                    Sin calificaciones
+                                                </span>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </td>
+
+                                    <td class="actions">
+                                        <a
+                                            class="action-link"
+                                            href="{% url 'editar_usuario' usuario.id %}"
+                                        >
+                                            Editar
+                                        </a>
+
+                                        <form
+                                            class="delete-form"
+                                            method="POST"
+                                            action="{% url 'eliminar_usuario' usuario.id %}"
+                                            onsubmit="return confirm('¿Seguro que quieres eliminar este usuario? Esta acción no se puede deshacer.');"
+                                        >
+                                            {% csrf_token %}
+                                            <button
+                                                class="action-link delete"
+                                                type="submit"
+                                            >
+                                                Eliminar
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="empty-state">
+                                        <span class="empty-icon" aria-hidden="true">✦</span>
+                                        <strong>Aún no hay usuarios registrados</strong>
+                                        <br>
+                                        Cuando se registren usuarios, aparecerán aquí.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>© 2026 Villa 360 · Panel de Administración</p>
+        </footer>
+    </div>
+</body>
+<script>
+    document.querySelectorAll(".rating-bar-fill").forEach(barra => {
+        const porcentaje = Number(barra.dataset.porcentaje) || 0;
+        barra.style.width = `${Math.max(0, Math.min(100, porcentaje))}%`;
+    });
+</script>
+</html>

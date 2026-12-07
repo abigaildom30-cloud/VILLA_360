@@ -1,0 +1,1411 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destinos turísticos | Villa 360</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            color: #243c2d;
+            background: #f3f8ed;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 12px 5%;
+            border-bottom: 1px solid #dce8d9;
+            background: rgba(243, 248, 237, .96);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #174b31;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .nav a {
+            padding: 9px 11px;
+            border-radius: 20px;
+            color: #174b31;
+            font-size: .9rem;
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        .nav a:hover,
+        .nav a:focus-visible {
+            background: #dff2d1;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            display: grid;
+            min-height: 330px;
+            place-items: center;
+            padding: 45px 20px;
+            color: #fff;
+            text-align: center;
+            background:
+                linear-gradient(110deg, rgba(15, 57, 36, .90), rgba(38, 115, 75, .70)),
+                url("{% static 'img/charca.jpeg' %}") center / cover;
+        }
+
+        .hero-content {
+            max-width: 760px;
+        }
+
+        .hero h1 {
+            margin: 10px 0;
+            font: 700 clamp(2.4rem, 6vw, 4rem) Georgia, serif;
+        }
+
+        .hero p {
+            line-height: 1.7;
+        }
+
+        .eyebrow {
+            font-size: .8rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .hero-button {
+            display: inline-flex;
+            margin-top: 18px;
+            padding: 12px 20px;
+            border: 1px solid rgba(255, 255, 255, .75);
+            border-radius: 999px;
+            color: #174b31;
+            background: #fff;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .hero-button:hover,
+        .hero-button:focus-visible {
+            transform: translateY(-2px);
+            background: #eaf4e5;
+        }
+
+        .container {
+            width: min(1150px, 92%);
+            margin: auto;
+            padding: 45px 0 60px;
+        }
+
+        .intro {
+            margin: 0 auto 30px;
+            text-align: center;
+        }
+
+        .intro h2 {
+            color: #174b31;
+            font: 700 clamp(1.8rem, 4vw, 2.5rem) Georgia, serif;
+        }
+
+        .intro p,
+        .card p {
+            color: #647568;
+            line-height: 1.6;
+        }
+
+        .search-panel {
+            max-width: 720px;
+            margin: 0 auto 30px;
+        }
+
+        .search-panel label {
+            display: block;
+            margin-bottom: 8px;
+            color: #174b31;
+            font-weight: 750;
+        }
+
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #cbdcc8;
+            border-radius: 12px;
+            color: #243c2d;
+            background: #fff;
+            font: inherit;
+        }
+
+        .search-input:focus {
+            border-color: #26734b;
+            outline: 3px solid #26734b40;
+        }
+
+        .search-suggestions {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: 0;
+            z-index: 10;
+            overflow: auto;
+            max-height: 430px;
+            border: 1px solid #dce8d9;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .search-suggestions[hidden] {
+            display: none;
+        }
+
+        .search-suggestion {
+            display: grid;
+            grid-template-columns: 76px 1fr;
+            gap: 13px;
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            border-bottom: 1px solid #e8eee5;
+            background: #fff;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .search-suggestion:hover,
+        .search-suggestion:focus {
+            background: #eaf4e5;
+            outline: none;
+        }
+
+        .suggestion-image,
+        .suggestion-placeholder {
+            width: 76px;
+            height: 76px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .suggestion-placeholder {
+            display: grid;
+            place-items: center;
+            background: #eaf4e5;
+            font-size: .72rem;
+            text-align: center;
+        }
+
+        .suggestion-name {
+            display: block;
+            color: #174b31;
+            font-weight: 800;
+        }
+
+        .suggestion-description,
+        .suggestion-location,
+        .suggestion-category {
+            display: block;
+            margin-top: 3px;
+            color: #647568;
+            font-size: .85rem;
+        }
+
+        .search-status {
+            min-height: 1.5em;
+            color: #647568;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            overflow: hidden;
+            border: 1px solid #e1e9dd;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 10px 28px #1f412014;
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .card[hidden] {
+            display: none;
+        }
+
+        .card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 18px 35px #1f412028;
+        }
+
+        .card > img {
+            display: block;
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card h3 {
+            margin: 0 0 9px;
+            color: #174b31;
+            font: 700 1.3rem Georgia, serif;
+        }
+
+        .place-category {
+            display: inline-block;
+            margin-bottom: 9px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            color: #174b31;
+            background: #eaf4e5;
+            font-size: .8rem;
+            font-weight: 750;
+        }
+
+        .place-location {
+            color: #647568;
+            font-size: .95rem;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 13px;
+        }
+
+        .link,
+        .gallery-link {
+            display: inline-block;
+            font-size: .9rem;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .link {
+            color: #26734b;
+        }
+
+        .gallery-link {
+            padding: 7px 12px;
+            border: 1px solid #cfe2c9;
+            border-radius: 999px;
+            color: #174b31;
+            background: #eaf4e5;
+        }
+
+        .link:hover,
+        .gallery-link:hover,
+        .gallery-link:focus-visible {
+            text-decoration: underline;
+            transform: translateY(-2px);
+        }
+
+        .card-image-placeholder {
+            display: grid;
+            height: 220px;
+            place-items: center;
+            color: #647568;
+            background: #eaf4e5;
+        }
+
+        /* CALIFICACIÓN GENERAL CON CORAZONES */
+        .calificacion {
+            position: relative;
+            overflow: hidden;
+            margin-top: 18px;
+            padding: 16px 12px;
+            border-top: 1px solid #eee1e4;
+            border-radius: 14px;
+            background: #fff7f8;
+            text-align: center;
+        }
+
+        .calificacion-titulo {
+            display: block;
+            margin-bottom: 8px;
+            color: #6e2635;
+            font-size: .95rem;
+            font-weight: 800;
+        }
+
+        .resumen-calificacion {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 10px;
+        }
+
+        .calificacion-numero {
+            color: #243c2d;
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .corazones-promedio {
+            display: inline-flex;
+            gap: 1px;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .corazon-promedio {
+            color: #d8cfd1;
+        }
+
+        .corazon-promedio.completo {
+            color: #d9002b;
+        }
+
+        .corazon-promedio.medio {
+            background: linear-gradient(90deg, #d9002b 50%, #d8cfd1 50%);
+            background-clip: text;
+            color: transparent;
+        }
+
+        .total-calificaciones {
+            color: #647568;
+            font-size: .8rem;
+        }
+
+        .corazones-votacion {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .corazon-voto {
+            position: relative;
+            z-index: 2;
+            padding: 0 3px;
+            border: 0;
+            background: transparent;
+            color: #d9002b;
+            font-size: 34px;
+            line-height: 1;
+            cursor: pointer;
+            transition: transform .2s ease, color .2s ease;
+        }
+
+        .corazon-voto:hover,
+        .corazon-voto:focus-visible {
+            color: #ff1744;
+            transform: scale(1.2);
+        }
+
+        .corazon-voto:focus-visible {
+            outline: 2px solid #6e2635;
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        .corazon-voto.seleccionado {
+            color: #d9002b;
+            transform: scale(1.1);
+        }
+
+        .corazon-voto:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+
+        .mensaje-calificacion,
+        .voto-usuario {
+            position: relative;
+            z-index: 2;
+            margin: 8px 0 0;
+            color: #8b4050;
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .voto-usuario:empty {
+            display: none;
+        }
+
+        .mensaje-calificacion a {
+            color: #6e2635;
+            font-weight: 800;
+        }
+
+        .corazon-volando {
+            position: absolute;
+            z-index: 5;
+            pointer-events: none;
+            color: #e00032;
+            font-size: 20px;
+            animation: explosionCorazon 1.4s ease-out forwards;
+        }
+
+        @keyframes explosionCorazon {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(.3) rotate(0deg);
+            }
+
+            45% {
+                opacity: 1;
+                transform:
+                    translate(var(--x), var(--y))
+                    scale(1.3)
+                    rotate(20deg);
+            }
+
+            100% {
+                opacity: 0;
+                transform:
+                    translate(var(--x-final), var(--y-final))
+                    scale(.7)
+                    rotate(45deg);
+            }
+        }
+
+        footer {
+            padding: 22px;
+            background: #174b31;
+            color: #e2f1e4;
+            text-align: center;
+        }
+
+        footer p {
+            margin: 0;
+        }
+
+        @media (max-width: 700px) {
+            .site-header {
+                position: static;
+            }
+
+            .hero {
+                min-height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .corazon-voto {
+                font-size: 30px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+
+            .corazon-volando {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body
+    data-rating-api-url="{% url 'calificaciones_api' %}"
+    data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+    data-login-url="{% url 'login' %}"
+>
+    <form id="csrf-form" hidden>
+        {% csrf_token %}
+    </form>
+
+    <header class="site-header">
+        <a class="brand" href="{% url 'home' %}">
+            <img src="{% static 'img/logo.png' %}" alt="Logo de Villa 360">
+            <span>Villa 360</span>
+        </a>
+
+        <nav class="nav" aria-label="Navegación principal">
+            <a href="{% url 'home' %}">Inicio</a>
+            <a href="{% url 'destinos' %}">Destinos</a>
+            <a href="{% url 'gastronomia' %}">Gastronomía</a>
+            <a href="{% url 'galerias' %}">Galería</a>
+            <a href="{% url 'emprendimientos' %}">Emprendimientos</a>
+            <a href="{% url 'hospedaje' %}">Hospedaje</a>
+            <a href="{% url 'contacto' %}">Contacto</a>
+            <a href="{% url 'preguntas_frecuentes' %}">Preguntas frecuentes</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">Explora la región</span>
+            <h1>Destinos turísticos</h1>
+            <p>
+                Descubre paisajes, sitios históricos y lugares para disfrutar
+                de la naturaleza.
+            </p>
+            <a class="hero-button" href="{% url 'galerias' %}">
+                Ver galería <span aria-hidden="true">→</span>
+            </a>
+        </div>
+    </section>
+
+    <main class="container">
+        <header class="intro">
+            <h2>Lugares para descubrir</h2>
+            <p>
+                Explora algunos de los sitios representativos de Villa de Allende.
+            </p>
+        </header>
+
+        <div class="search-panel">
+            <label for="place-search">Buscar lugares</label>
+
+            <div class="search-wrap">
+                <input
+                    id="place-search"
+                    class="search-input"
+                    type="search"
+                    placeholder="Busca por lugar, descripción, ubicación o categoría..."
+                    autocomplete="off"
+                    aria-controls="search-suggestions"
+                    aria-expanded="false"
+                >
+
+                <div
+                    id="search-suggestions"
+                    class="search-suggestions"
+                    role="listbox"
+                    aria-label="Lugares encontrados"
+                    hidden
+                ></div>
+            </div>
+
+            <p id="search-status" class="search-status" aria-live="polite"></p>
+        </div>
+
+        <section class="grid" id="places-grid" aria-label="Destinos turísticos">
+            <article
+                class="card"
+                data-item-id="turismo-la-charca"
+                data-category="Turismo"
+                data-location="San José, Villa de Allende"
+            >
+                <img src="{% static 'img/charca.jpeg' %}" alt="La Charca" loading="lazy">
+
+                <div class="card-body">
+                    <span class="place-category">Turismo</span>
+                    <h3>La Charca</h3>
+                    <p class="card-description">
+                        Disfruta de este lugar natural y recreativo, a unos minutos de San José.
+                    </p>
+                    <p class="place-location">
+                        <strong>Ubicación:</strong> San José, Villa de Allende
+                    </p>
+
+                    <div class="card-actions">
+                        <a
+                            class="link"
+                            href="https://www.google.com/maps/search/?api=1&query=La+Charca+San+Jose+Villa+de+Allende"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Ver ubicación →
+                        </a>
+                        <a class="gallery-link" href="{% url 'galerias' %}#la-charca">
+                            Ver fotos →
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article
+                class="card"
+                data-item-id="turismo-valle-escondido"
+                data-category="Turismo"
+                data-location="Villa de Allende, Estado de México"
+            >
+                <img src="{% static 'img/castillo.jpeg' %}" alt="Valle Escondido" loading="lazy">
+
+                <div class="card-body">
+                    <span class="place-category">Turismo</span>
+                    <h3>Valle Escondido</h3>
+                    <p class="card-description">
+                        Un espacio ecoturístico rodeado de naturaleza.
+                    </p>
+                    <p class="place-location">
+                        <strong>Ubicación:</strong> Villa de Allende, Estado de México
+                    </p>
+
+                    <div class="card-actions">
+                        <a
+                            class="link"
+                            href="https://www.google.com/maps/search/?api=1&query=Valle+Escondido+Villa+de+Allende"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Ver ubicación →
+                        </a>
+                        <a class="gallery-link" href="{% url 'galerias' %}#valle-escondido">
+                            Ver fotos →
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article
+                class="card"
+                data-item-id="turismo-iglesia-san-jose"
+                data-category="Turismo"
+                data-location="San José, Villa de Allende"
+            >
+                <img src="{% static 'img/parroquia.jpeg' %}" alt="Iglesia de San José" loading="lazy">
+
+                <div class="card-body">
+                    <span class="place-category">Turismo</span>
+                    <h3>Iglesia de San José</h3>
+                    <p class="card-description">
+                        Conoce uno de los sitios representativos de la comunidad.
+                    </p>
+                    <p class="place-location">
+                        <strong>Ubicación:</strong> San José, Villa de Allende
+                    </p>
+
+                    <div class="card-actions">
+                        <a
+                            class="link"
+                            href="https://www.google.com/maps/search/?api=1&query=Iglesia+de+San+Jose+Villa+de+Allende"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Ver ubicación →
+                        </a>
+                        <a class="gallery-link" href="{% url 'galerias' %}#san-jose">
+                            Ver fotos →
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article
+                class="card"
+                data-item-id="turismo-presidencia-san-jose"
+                data-category="Turismo"
+                data-location="San José, Villa de Allende"
+            >
+                <img src="{% static 'img/grito.jpeg' %}" alt="Presidencia de San José" loading="lazy">
+
+                <div class="card-body">
+                    <span class="place-category">Turismo</span>
+                    <h3>Presidencia de San José</h3>
+                    <p class="card-description">
+                        Visita el centro cívico de la localidad.
+                    </p>
+                    <p class="place-location">
+                        <strong>Ubicación:</strong> San José, Villa de Allende
+                    </p>
+
+                    <div class="card-actions">
+                        <a
+                            class="link"
+                            href="https://www.google.com/maps/search/?api=1&query=Presidencia+Municipal+San+Jose+Villa+de+Allende"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Ver ubicación →
+                        </a>
+                        <a class="gallery-link" href="{% url 'galerias' %}#san-jose">
+                            Ver fotos →
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article
+                class="card"
+                data-item-id="turismo-chalmita"
+                data-category="Turismo"
+                data-location="Chalmita, Villa de Allende"
+            >
+                <img src="{% static 'img/chalmita.jpg' %}" alt="Chalmita" loading="lazy">
+
+                <div class="card-body">
+                    <span class="place-category">Turismo</span>
+                    <h3>Chalmita</h3>
+                    <p class="card-description">
+                        Descubre sus paisajes y espacios naturales.
+                    </p>
+                    <p class="place-location">
+                        <strong>Ubicación:</strong> Chalmita, Villa de Allende
+                    </p>
+
+                    <div class="card-actions">
+                        <a
+                            class="link"
+                            href="https://www.google.com/maps/search/?api=1&query=Chalmita+Villa+de+Allende"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Ver ubicación →
+                        </a>
+                        <a class="gallery-link" href="{% url 'galerias' %}#chalmita">
+                            Ver fotos →
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article
+                class="card"
+                data-item-id="turismo-santuario-monarca"
+                data-category="Turismo"
+                data-location="El Capulín, Estado de México"
+            >
+                <img
+                    src="{% static 'img/santuario.jpeg' %}"
+                    alt="Santuario de la Mariposa Monarca"
+                    loading="lazy"
+                >
+
+                <div class="card-body">
+                    <span class="place-category">Turismo</span>
+                    <h3>Santuario de la Mariposa Monarca</h3>
+                    <p class="card-description">
+                        Conoce este espacio natural y la migración de la mariposa monarca.
+                    </p>
+                    <p class="place-location">
+                        <strong>Ubicación:</strong> El Capulín, Estado de México
+                    </p>
+
+                    <div class="card-actions">
+                        <a
+                            class="link"
+                            href="https://www.google.com/maps/search/?api=1&query=Santuario+Mariposa+Monarca+El+Capulin+Estado+de+Mexico"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Ver ubicación →
+                        </a>
+                        <a class="gallery-link" href="{% url 'galerias' %}#santuario">
+                            Ver fotos →
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article
+                class="card"
+                data-item-id="turismo-plaza-toros"
+                data-category="Turismo"
+                data-location="Villa de Allende, Estado de México"
+            >
+                <img
+                    src="{% static 'img/plaza de toros.jpeg' %}"
+                    alt="Plaza de toros"
+                    loading="lazy"
+                >
+
+                <div class="card-body">
+                    <span class="place-category">Turismo</span>
+                    <h3>Plaza de toros</h3>
+                    <p class="card-description">
+                        Un espacio para eventos y actividades de la comunidad.
+                    </p>
+                    <p class="place-location">
+                        <strong>Ubicación:</strong> Villa de Allende, Estado de México
+                    </p>
+
+                    <div class="card-actions">
+                        <a
+                            class="link"
+                            href="https://www.google.com/maps/search/?api=1&query=Plaza+de+Toros+Villa+de+Allende"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Ver ubicación →
+                        </a>
+                        <a class="gallery-link" href="{% url 'galerias' %}#san-jose">
+                            Ver fotos →
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article
+                class="card"
+                data-item-id="turismo-laguna-piedra"
+                data-category="Turismo"
+                data-location="Villa de Allende, Estado de México"
+            >
+                <img src="{% static 'img/laguna.jpeg' %}" alt="Laguna de la Piedra" loading="lazy">
+
+                <div class="card-body">
+                    <span class="place-category">Turismo</span>
+                    <h3>Laguna de la Piedra</h3>
+                    <p class="card-description">
+                        Un paisaje natural para disfrutar y fotografiar.
+                    </p>
+                    <p class="place-location">
+                        <strong>Ubicación:</strong> Villa de Allende, Estado de México
+                    </p>
+
+                    <div class="card-actions">
+                        <a
+                            class="link"
+                            href="https://www.google.com/maps/search/?api=1&query=Laguna+de+la+Piedra+Villa+de+Allende"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Ver ubicación →
+                        </a>
+                        <a class="gallery-link" href="{% url 'galerias' %}#laguna-piedra">
+                            Ver fotos →
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- DESTINOS DINÁMICOS -->
+            {% for producto in productos %}
+                {% if producto.categoria == "turismo" %}
+                    <article
+                        class="card"
+                        data-item-id="turismo-producto-{{ producto.id }}"
+                        data-category="{{ producto.get_categoria_display }}"
+                        data-location="{{ producto.direccion|default:'Ubicación no disponible' }}"
+                    >
+                        {% if producto.imagen %}
+                            <img
+                                src="{{ producto.imagen.url }}"
+                                alt="{{ producto.nombre }}"
+                                loading="lazy"
+                            >
+                        {% else %}
+                            <div class="card-image-placeholder">
+                                Imagen no disponible
+                            </div>
+                        {% endif %}
+
+                        <div class="card-body">
+                            <span class="place-category">
+                                {{ producto.get_categoria_display }}
+                            </span>
+                            <h3>{{ producto.nombre }}</h3>
+                            <p class="card-description">
+                                {{ producto.descripcion }}
+                            </p>
+
+                            <p class="place-location">
+                                <strong>Ubicación:</strong>
+                                {{ producto.direccion|default:"No disponible" }}
+                            </p>
+
+                            <div class="card-actions">
+                                {% if producto.direccion %}
+                                    <a
+                                        class="link"
+                                        href="https://www.google.com/maps/search/?api=1&query={{ producto.direccion|urlencode }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Ver ubicación →
+                                    </a>
+                                {% endif %}
+
+                                <a
+                                    class="gallery-link"
+                                    href="{% url 'galerias' %}#fotos-registradas"
+                                >
+                                    Ver fotos →
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% endif %}
+            {% endfor %}
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Villa 360. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        const searchInput = document.getElementById("place-search");
+        const suggestionsBox = document.getElementById("search-suggestions");
+        const searchStatus = document.getElementById("search-status");
+        const cards = [...document.querySelectorAll("#places-grid .card")];
+
+        function normalizeText(value) {
+            return value
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .trim();
+        }
+
+        function getCardData(card) {
+            const image = card.querySelector("img");
+
+            return {
+                name: card.querySelector("h3")?.textContent.trim() || "",
+                description:
+                    card.querySelector(".card-description")?.textContent.trim() || "",
+                location: card.dataset.location || "",
+                category: card.dataset.category || "",
+                imageUrl: image?.getAttribute("src") || "",
+                imageAlt: image?.getAttribute("alt") || "Imagen del lugar"
+            };
+        }
+
+        function makeSuggestion(card) {
+            const data = getCardData(card);
+            const option = document.createElement("button");
+
+            option.type = "button";
+            option.className = "search-suggestion";
+            option.setAttribute("role", "option");
+
+            if (data.imageUrl) {
+                const image = document.createElement("img");
+                image.className = "suggestion-image";
+                image.src = data.imageUrl;
+                image.alt = data.imageAlt;
+                option.appendChild(image);
+            } else {
+                const placeholder = document.createElement("span");
+                placeholder.className = "suggestion-placeholder";
+                placeholder.textContent = "Sin imagen";
+                option.appendChild(placeholder);
+            }
+
+            const content = document.createElement("span");
+
+            const name = document.createElement("span");
+            name.className = "suggestion-name";
+            name.textContent = data.name;
+
+            const description = document.createElement("span");
+            description.className = "suggestion-description";
+            description.textContent = data.description;
+
+            const location = document.createElement("span");
+            location.className = "suggestion-location";
+            location.textContent = `Ubicación: ${data.location}`;
+
+            const category = document.createElement("span");
+            category.className = "suggestion-category";
+            category.textContent = `Categoría: ${data.category}`;
+
+            content.append(name, description, location, category);
+            option.appendChild(content);
+
+            option.addEventListener("click", () => {
+                searchInput.value = data.name;
+                updateResults();
+
+                suggestionsBox.hidden = true;
+                searchInput.setAttribute("aria-expanded", "false");
+
+                card.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            });
+
+            return option;
+        }
+
+        function updateResults() {
+            const query = normalizeText(searchInput.value);
+            const matches = [];
+
+            cards.forEach(card => {
+                const data = getCardData(card);
+                const searchableText = normalizeText(
+                    `${data.name} ${data.description} ${data.location} ${data.category}`
+                );
+                const isMatch = !query || searchableText.includes(query);
+
+                card.hidden = !isMatch;
+
+                if (isMatch) {
+                    matches.push(card);
+                }
+            });
+
+            suggestionsBox.replaceChildren();
+
+            if (query && matches.length > 0) {
+                matches.slice(0, 6).forEach(card => {
+                    suggestionsBox.appendChild(makeSuggestion(card));
+                });
+
+                suggestionsBox.hidden = false;
+                searchInput.setAttribute("aria-expanded", "true");
+            } else {
+                suggestionsBox.hidden = true;
+                searchInput.setAttribute("aria-expanded", "false");
+            }
+
+            if (!query) {
+                searchStatus.textContent =
+                    `Se muestran ${cards.length} lugares.`;
+            } else if (matches.length === 0) {
+                searchStatus.textContent =
+                    "No se encontraron lugares. Prueba con otra palabra.";
+            } else {
+                searchStatus.textContent =
+                    `Se encontraron ${matches.length} lugares.`;
+            }
+        }
+
+        searchInput.addEventListener("input", updateResults);
+
+        searchInput.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                suggestionsBox.hidden = true;
+                searchInput.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        document.addEventListener("click", event => {
+            if (!event.target.closest(".search-wrap")) {
+                suggestionsBox.hidden = true;
+                searchInput.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        updateResults();
+
+        /* CALIFICACIONES PERSISTENTES */
+        const csrfInput = document.querySelector(
+            '#csrf-form [name="csrfmiddlewaretoken"]'
+        );
+        const csrfToken = csrfInput ? csrfInput.value : "";
+        const apiUrl = document.body.dataset.ratingApiUrl;
+        const isAuthenticated =
+            document.body.dataset.authenticated === "true";
+        const loginUrl = document.body.dataset.loginUrl;
+
+        function mostrarEstadisticas(contenedor, stats) {
+            const puntuacion = Number(stats.promedio || 0);
+            const total = Number(stats.total || 0);
+            const puntuacionVisual = Math.round(puntuacion * 2) / 2;
+
+            contenedor.querySelector(".calificacion-numero").textContent =
+                puntuacion.toFixed(1);
+
+            contenedor.querySelector(".total-calificaciones").textContent =
+                `(${total} ${total === 1 ? "calificación" : "calificaciones"})`;
+
+            contenedor.querySelectorAll(".corazon-promedio").forEach(
+                (corazon, indice) => {
+                    const posicion = indice + 1;
+                    corazon.classList.remove("completo", "medio");
+
+                    if (puntuacionVisual >= posicion) {
+                        corazon.textContent = "♥";
+                        corazon.classList.add("completo");
+                    } else if (puntuacionVisual >= posicion - 0.5) {
+                        corazon.textContent = "♥";
+                        corazon.classList.add("medio");
+                    } else {
+                        corazon.textContent = "♡";
+                    }
+                }
+            );
+        }
+
+        function pintarVotoUsuario(contenedor, puntuacion) {
+            contenedor.querySelectorAll(".corazon-voto").forEach(boton => {
+                const seleccionado =
+                    Number(boton.dataset.rating) <= puntuacion;
+
+                boton.textContent = seleccionado ? "♥" : "♡";
+                boton.classList.toggle("seleccionado", seleccionado);
+            });
+        }
+
+        function crearCorazones(contenedor) {
+            for (let i = 0; i < 22; i++) {
+                const corazon = document.createElement("span");
+                corazon.className = "corazon-volando";
+                corazon.textContent = "♥";
+
+                const x = Math.random() * 180 - 90;
+                const y = -(Math.random() * 80 + 20);
+                const xFinal = Math.random() * 320 - 160;
+                const yFinal = -(Math.random() * 190 + 70);
+
+                corazon.style.left = "50%";
+                corazon.style.top = "50%";
+                corazon.style.setProperty("--x", `${x}px`);
+                corazon.style.setProperty("--y", `${y}px`);
+                corazon.style.setProperty("--x-final", `${xFinal}px`);
+                corazon.style.setProperty("--y-final", `${yFinal}px`);
+                corazon.style.animationDelay =
+                    `${Math.random() * 0.25}s`;
+
+                contenedor.appendChild(corazon);
+                setTimeout(() => corazon.remove(), 1800);
+            }
+        }
+
+        function crearPanelCalificacion(card) {
+            const itemId = card.dataset.itemId;
+            const body = card.querySelector(".card-body");
+
+            if (!itemId || !body || body.querySelector(".calificacion")) {
+                return;
+            }
+
+            const panel = document.createElement("div");
+            panel.className = "calificacion";
+            panel.dataset.itemId = itemId;
+
+            const titulo = document.createElement("span");
+            titulo.className = "calificacion-titulo";
+            titulo.textContent = "Calificación";
+
+            const resumen = document.createElement("div");
+            resumen.className = "resumen-calificacion";
+            resumen.setAttribute("aria-live", "polite");
+
+            const numero = document.createElement("span");
+            numero.className = "calificacion-numero";
+            numero.textContent = "0.0";
+
+            const corazonesPromedio = document.createElement("span");
+            corazonesPromedio.className = "corazones-promedio";
+            corazonesPromedio.setAttribute(
+                "aria-label",
+                "Calificación general en corazones"
+            );
+
+            for (let i = 0; i < 5; i++) {
+                const corazon = document.createElement("span");
+                corazon.className = "corazon-promedio";
+                corazon.textContent = "♡";
+                corazonesPromedio.appendChild(corazon);
+            }
+
+            const total = document.createElement("span");
+            total.className = "total-calificaciones";
+            total.textContent = "(0 calificaciones)";
+
+            resumen.append(numero, corazonesPromedio, total);
+
+            const botones = document.createElement("div");
+            botones.className = "corazones-votacion";
+            botones.setAttribute("role", "group");
+            botones.setAttribute(
+                "aria-label",
+                "Califica este destino del 1 al 5 corazones"
+            );
+
+            for (let rating = 1; rating <= 5; rating++) {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "corazon-voto";
+                boton.dataset.rating = String(rating);
+                boton.textContent = "♡";
+                boton.setAttribute(
+                    "aria-label",
+                    `${rating} ${rating === 1 ? "corazón" : "corazones"}`
+                );
+                botones.appendChild(boton);
+            }
+
+            const mensaje = document.createElement("p");
+            mensaje.className = "mensaje-calificacion";
+            mensaje.setAttribute("aria-live", "polite");
+            mensaje.textContent = "¡Califica este destino! ❤️";
+
+            const votoUsuario = document.createElement("p");
+            votoUsuario.className = "voto-usuario";
+            votoUsuario.setAttribute("aria-live", "polite");
+
+            const lluvia = document.createElement("div");
+            lluvia.className = "lluvia-corazones";
+            lluvia.setAttribute("aria-hidden", "true");
+
+            panel.append(
+                titulo,
+                resumen,
+                botones,
+                mensaje,
+                votoUsuario,
+                lluvia
+            );
+
+            const acciones = body.querySelector(".card-actions");
+
+            if (acciones) {
+                acciones.insertAdjacentElement("afterend", panel);
+            } else {
+                body.appendChild(panel);
+            }
+
+            return panel;
+        }
+
+        async function cargarCalificacion(panel) {
+            const itemId = panel.dataset.itemId;
+            const parametros = new URLSearchParams({ item_id: itemId });
+
+            try {
+                const respuesta = await fetch(
+                    `${apiUrl}?${parametros.toString()}`
+                );
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        datos.error || "No se pudo cargar la calificación."
+                    );
+                }
+
+                mostrarEstadisticas(panel, datos.stats);
+
+                if (datos.usuario_voto) {
+                    const voto = Number(datos.usuario_voto);
+                    pintarVotoUsuario(panel, voto);
+                    panel.querySelector(".voto-usuario").textContent =
+                        `Tu voto guardado: ${voto} ` +
+                        `${voto === 1 ? "corazón" : "corazones"}`;
+                }
+            } catch (error) {
+                console.error(error);
+                panel.querySelector(".calificacion-numero").textContent = "—";
+                panel.querySelector(".total-calificaciones").textContent =
+                    "No disponible";
+            }
+        }
+
+        async function guardarVoto(panel, boton) {
+            const rating = Number(boton.dataset.rating);
+            const botones = panel.querySelectorAll(".corazon-voto");
+            const mensaje = panel.querySelector(".mensaje-calificacion");
+
+            botones.forEach(elemento => {
+                elemento.disabled = true;
+            });
+
+            try {
+                const respuesta = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({
+                        item_id: panel.dataset.itemId,
+                        rating: rating
+                    })
+                });
+
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        datos.error || "No se pudo guardar tu calificación."
+                    );
+                }
+
+                mostrarEstadisticas(panel, datos.stats);
+                pintarVotoUsuario(panel, rating);
+
+                mensaje.textContent = "¡Gracias por tu calificación! ❤️";
+                panel.querySelector(".voto-usuario").textContent =
+                    `Tu voto guardado: ${rating} ` +
+                    `${rating === 1 ? "corazón" : "corazones"}`;
+
+                crearCorazones(panel.querySelector(".lluvia-corazones"));
+            } catch (error) {
+                console.error(error);
+                mensaje.textContent = error.message;
+            } finally {
+                botones.forEach(elemento => {
+                    elemento.disabled = false;
+                });
+            }
+        }
+
+        cards.forEach(card => {
+            const panel = crearPanelCalificacion(card);
+
+            if (!panel) {
+                return;
+            }
+
+            cargarCalificacion(panel);
+
+            const botones = panel.querySelectorAll(".corazon-voto");
+
+            if (!isAuthenticated) {
+                const mensaje = panel.querySelector(".mensaje-calificacion");
+                mensaje.textContent = "";
+
+                const texto = document.createTextNode(
+                    "Inicia sesión para calificar. "
+                );
+                const enlace = document.createElement("a");
+                enlace.href = loginUrl;
+                enlace.textContent = "Iniciar sesión";
+
+                mensaje.append(texto, enlace);
+
+                botones.forEach(boton => {
+                    boton.disabled = true;
+                    boton.title = "Inicia sesión para calificar";
+                });
+
+                return;
+            }
+
+            botones.forEach(boton => {
+                boton.addEventListener("click", () => {
+                    guardarVoto(panel, boton);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

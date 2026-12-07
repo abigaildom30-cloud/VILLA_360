@@ -1,0 +1,1099 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospedaje | Villa 360</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            color: #26372d;
+            background: #f5f7f1;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        /* NAVEGACIÓN */
+        .barra-navegacion {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 12px clamp(18px, 5vw, 70px);
+            border-bottom: 1px solid rgba(31, 65, 43, .1);
+            background: rgba(248, 250, 245, .94);
+            backdrop-filter: blur(12px);
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: #173f2b;
+            font-size: 1.05rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .marca img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .menu {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 4px;
+        }
+
+        .menu a {
+            padding: 9px 11px;
+            border-radius: 999px;
+            color: #244b35;
+            font-size: .9rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .menu a:hover,
+        .menu a:focus-visible {
+            transform: translateY(-2px);
+            background: #e2efdc;
+        }
+
+        /* HERO */
+        .hero {
+            display: grid;
+            min-height: 390px;
+            place-items: center;
+            padding: 55px 20px;
+            color: #fff;
+            text-align: center;
+            background:
+                linear-gradient(110deg, rgba(15, 42, 28, .83), rgba(31, 89, 57, .62)),
+                url("{% static 'img/arriaga.jpg' %}") center 48% / cover;
+        }
+
+        .hero-contenido {
+            width: min(760px, 100%);
+        }
+
+        .hero-etiqueta {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, .45);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .12);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.8rem, 7vw, 5rem);
+        }
+
+        .hero p {
+            max-width: 620px;
+            margin: 17px auto 0;
+            color: rgba(255, 255, 255, .92);
+            font-size: clamp(1rem, 2vw, 1.15rem);
+            line-height: 1.75;
+        }
+
+        /* CONTENIDO */
+        .contenido {
+            width: min(1180px, 92%);
+            margin: 0 auto;
+            padding: 60px 0 70px;
+        }
+
+        .introduccion {
+            max-width: 720px;
+            margin: 0 auto 34px;
+            text-align: center;
+        }
+
+        .introduccion h2 {
+            margin: 0 0 12px;
+            color: #173f2b;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2rem, 4vw, 2.8rem);
+        }
+
+        .introduccion p {
+            margin: 0;
+            color: #68766b;
+            line-height: 1.75;
+        }
+
+        .alojamientos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        /* TARJETAS */
+        .alojamiento {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(23, 63, 43, .1);
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 12px 30px rgba(32, 58, 39, .08);
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+
+        .alojamiento:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 20px 42px rgba(32, 58, 39, .16);
+        }
+
+        .alojamiento-imagen {
+            height: 245px;
+            overflow: hidden;
+            background: #e2efdc;
+        }
+
+        .alojamiento-imagen img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .65s ease;
+        }
+
+        .alojamiento:hover .alojamiento-imagen img {
+            transform: scale(1.07);
+        }
+
+        .alojamiento-contenido {
+            padding: 22px;
+        }
+
+        .alojamiento-contenido h3 {
+            margin: 0 0 10px;
+            color: #173f2b;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.45rem;
+        }
+
+        .alojamiento-contenido > p {
+            margin: 0 0 15px;
+            color: #68766b;
+            line-height: 1.7;
+        }
+
+        .etiqueta-card {
+            display: inline-block;
+            margin-bottom: 12px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #edf4e8;
+            color: #376748;
+            font-size: .75rem;
+            font-weight: 750;
+            text-transform: uppercase;
+        }
+
+        /* INFORMACIÓN */
+        .datos-alojamiento {
+            display: grid;
+            gap: 9px;
+            margin: 0;
+            padding: 14px 0 0;
+            border-top: 1px solid #e8eee5;
+        }
+
+        .dato {
+            color: #68766b;
+            font-size: .92rem;
+            line-height: 1.5;
+        }
+
+        .dato strong {
+            color: #344d3a;
+        }
+
+        /* UBICACIÓN */
+        .enlace-ubicacion {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 9px 14px;
+            border: 1px solid #cfe2c9;
+            border-radius: 999px;
+            color: #245c3c;
+            background: #edf4e8;
+            font-size: .9rem;
+            font-weight: 750;
+            text-decoration: none;
+            transition: background .2s, transform .2s;
+        }
+
+        .enlace-ubicacion:hover,
+        .enlace-ubicacion:focus-visible {
+            transform: translateY(-2px);
+            background: #dcebd5;
+        }
+
+        /* CALIFICACIÓN */
+        .calificacion {
+            position: relative;
+            overflow: hidden;
+            margin-top: 22px;
+            padding: 18px 12px;
+            border-top: 1px solid #eee1e4;
+            border-radius: 16px;
+            background: #fff7f8;
+            text-align: center;
+        }
+
+        .calificacion-titulo {
+            display: block;
+            margin-bottom: 8px;
+            color: #6e2635;
+            font-size: .95rem;
+            font-weight: 800;
+        }
+
+        /* Puntaje general */
+        .resumen-calificacion {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin: 0 0 10px;
+        }
+
+        .calificacion-numero {
+            color: #26372d;
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .corazones-promedio {
+            display: inline-flex;
+            gap: 1px;
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .corazon-promedio {
+            color: #d8cfd1;
+        }
+
+        .corazon-promedio.completo {
+            color: #d9002b;
+        }
+
+        .corazon-promedio.medio {
+            background: linear-gradient(
+                90deg,
+                #d9002b 50%,
+                #d8cfd1 50%
+            );
+            background-clip: text;
+            color: transparent;
+        }
+
+        .total-calificaciones {
+            color: #68766b;
+            font-size: .82rem;
+        }
+
+        /* Botones para votar */
+        .corazones-votacion {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .corazon-voto {
+            position: relative;
+            z-index: 2;
+            padding: 0 3px;
+            border: none;
+            background: transparent;
+            color: #d9002b;
+            font-size: 36px;
+            line-height: 1;
+            cursor: pointer;
+            transition: transform .2s ease, color .2s ease;
+        }
+
+        .corazon-voto:hover,
+        .corazon-voto:focus-visible {
+            color: #ff1744;
+            transform: scale(1.2);
+        }
+
+        .corazon-voto.seleccionado {
+            color: #d9002b;
+            transform: scale(1.1);
+        }
+
+        .corazon-voto:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+
+        .mensaje-calificacion,
+        .voto-usuario {
+            position: relative;
+            z-index: 2;
+            margin: 8px 0 0;
+            color: #8b4050;
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .voto-usuario:empty {
+            display: none;
+        }
+
+        .mensaje-calificacion a {
+            color: #6e2635;
+            font-weight: 800;
+        }
+
+        /* CORAZONES QUE EXPLOTAN */
+        .corazon-volando {
+            position: absolute;
+            z-index: 5;
+            pointer-events: none;
+            color: #e00032;
+            font-size: 20px;
+            animation: explosionCorazon 1.4s ease-out forwards;
+        }
+
+        @keyframes explosionCorazon {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(.3) rotate(0deg);
+            }
+
+            45% {
+                opacity: 1;
+                transform:
+                    translate(var(--x), var(--y))
+                    scale(1.3)
+                    rotate(20deg);
+            }
+
+            100% {
+                opacity: 0;
+                transform:
+                    translate(var(--x-final), var(--y-final))
+                    scale(.7)
+                    rotate(45deg);
+            }
+        }
+
+        /* CONTACTO */
+        .contacto {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            margin-top: 40px;
+            padding: 27px 30px;
+            border: 1px solid #d8e6d3;
+            border-radius: 18px;
+            background: #e9f1e4;
+        }
+
+        .contacto h2 {
+            margin: 0 0 7px;
+            color: #173f2b;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.5rem;
+        }
+
+        .contacto p {
+            margin: 0;
+            color: #68766b;
+        }
+
+        .boton-contacto {
+            flex-shrink: 0;
+            padding: 12px 19px;
+            border-radius: 999px;
+            background: #245c3c;
+            color: #fff;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 24px 18px;
+            background: #173f2b;
+            color: #e5eee4;
+            text-align: center;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 760px) {
+            .barra-navegacion {
+                position: static;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .menu {
+                justify-content: flex-start;
+            }
+
+            .hero {
+                min-height: 310px;
+            }
+
+            .contacto {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .contenido {
+                padding: 42px 0 50px;
+            }
+
+            .alojamiento-imagen {
+                height: 215px;
+            }
+
+            .contacto {
+                padding: 22px;
+            }
+
+            .corazon-voto {
+                font-size: 32px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Token CSRF para enviar el voto a Django -->
+    <form id="csrf-form" hidden>
+        {% csrf_token %}
+    </form>
+
+    <!-- NAVEGACIÓN -->
+    <header class="barra-navegacion">
+        <a class="marca" href="{% url 'home' %}">
+            <img src="{% static 'img/logo.png' %}" alt="Logo de Villa 360">
+            <span>Villa 360</span>
+        </a>
+
+        <nav class="menu" aria-label="Navegación principal">
+            <a href="{% url 'home' %}">Inicio</a>
+            <a href="{% url 'destinos' %}">Destinos</a>
+            <a href="{% url 'gastronomia' %}">Gastronomía</a>
+            <a href="{% url 'galerias' %}">Galería</a>
+            <a href="{% url 'emprendimientos' %}">Emprendimientos</a>
+            <a href="{% url 'hospedaje' %}">Hospedaje</a>
+            <a href="{% url 'contacto' %}">Contacto</a>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-contenido">
+            <span class="hero-etiqueta">Descanso y hospitalidad</span>
+            <h1>Hospedaje</h1>
+            <p>
+                Encuentra un lugar acogedor para descansar y disfrutar
+                tu visita a Villa de Allende.
+            </p>
+        </div>
+    </section>
+
+    <!-- CONTENIDO -->
+    <main class="contenido">
+        <header class="introduccion">
+            <h2>Quédate y disfruta</h2>
+            <p>
+                Conoce algunas opciones de hospedaje de la región y
+                consulta la disponibilidad antes de realizar tu reservación.
+            </p>
+        </header>
+
+        <section class="alojamientos" aria-label="Opciones de hospedaje">
+            <!-- CABAÑAS ARRIAGA -->
+            <article class="alojamiento">
+                <div class="alojamiento-imagen">
+                    <img
+                        src="{% static 'img/arriaga.jpg' %}"
+                        alt="Cabañas Arriaga"
+                        loading="lazy"
+                    >
+                </div>
+
+                <div class="alojamiento-contenido">
+                    <span class="etiqueta-card">Estancia rural</span>
+                    <h3>Cabañas Arriaga</h3>
+                    <p>
+                        Una experiencia rural y acogedora para descansar
+                        y disfrutar del entorno natural.
+                    </p>
+
+                    <div class="datos-alojamiento">
+                        <div class="dato">
+                            <strong>Tarifa aproximada:</strong>
+                            Desde $1,250 MXN por noche.
+                        </div>
+                        <div class="dato">
+                            <strong>Habitaciones:</strong>
+                            8 cabañas para 2, 4 y 6 personas.
+                        </div>
+                        <div class="dato">
+                            <strong>Servicios:</strong>
+                            Wi-Fi, estacionamiento, cocina equipada y terraza.
+                        </div>
+                    </div>
+
+                    <a
+                        class="enlace-ubicacion"
+                        href="https://www.google.com/maps/search/?api=1&query=Caba%C3%B1as+Arriaga+Villa+de+Allende+Estado+de+Mexico"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Ver ubicación en Google Maps →
+                    </a>
+
+                    <div
+                        class="calificacion"
+                        data-item-id="cabanas-arriaga"
+                        data-api-url="{% url 'calificaciones_api' %}"
+                        data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+                        data-login-url="{% url 'login' %}"
+                    >
+                        <span class="calificacion-titulo">Calificación</span>
+
+                        <div class="resumen-calificacion" aria-live="polite">
+                            <span class="calificacion-numero">0.0</span>
+                            <span class="corazones-promedio" aria-label="Calificación general">
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                            </span>
+                            <span class="total-calificaciones">(0 calificaciones)</span>
+                        </div>
+
+                        <div class="corazones-votacion" aria-label="Elige de 1 a 5 corazones">
+                            <button type="button" class="corazon-voto" data-rating="1" aria-label="1 corazón">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="2" aria-label="2 corazones">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="3" aria-label="3 corazones">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="4" aria-label="4 corazones">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="5" aria-label="5 corazones">♡</button>
+                        </div>
+
+                        <p class="mensaje-calificacion" aria-live="polite">
+                            ¡Califica esta experiencia! ❤️
+                        </p>
+                        <p class="voto-usuario" aria-live="polite"></p>
+                        <div class="lluvia-corazones" aria-hidden="true"></div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- HOTEL VILLA 360 -->
+            <article class="alojamiento">
+                <div class="alojamiento-imagen">
+                    <img
+                        src="{% static 'img/hotel3.jpg' %}"
+                        alt="Hotel Villa 360"
+                        loading="lazy"
+                    >
+                </div>
+
+                <div class="alojamiento-contenido">
+                    <span class="etiqueta-card">Hotel</span>
+                    <h3>Hotel Villa 360</h3>
+                    <p>
+                        Una opción práctica y cómoda para descansar
+                        durante tu visita a la región.
+                    </p>
+
+                    <div class="datos-alojamiento">
+                        <div class="dato">
+                            <strong>Tarifa aproximada:</strong>
+                            Desde $850 MXN por noche.
+                        </div>
+                        <div class="dato">
+                            <strong>Habitaciones:</strong>
+                            15 habitaciones individuales, dobles y familiares.
+                        </div>
+                        <div class="dato">
+                            <strong>Servicios:</strong>
+                            Restaurante, Wi-Fi, estacionamiento y recepción las 24 horas.
+                        </div>
+                    </div>
+
+                    <a
+                        class="enlace-ubicacion"
+                        href="https://www.google.com/maps/search/?api=1&query=Hotel+Villa+360+Villa+de+Allende+Estado+de+Mexico"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Ver ubicación en Google Maps →
+                    </a>
+
+                    <div
+                        class="calificacion"
+                        data-item-id="hotel-villa-360"
+                        data-api-url="{% url 'calificaciones_api' %}"
+                        data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+                        data-login-url="{% url 'login' %}"
+                    >
+                        <span class="calificacion-titulo">Calificación</span>
+
+                        <div class="resumen-calificacion" aria-live="polite">
+                            <span class="calificacion-numero">0.0</span>
+                            <span class="corazones-promedio" aria-label="Calificación general">
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                            </span>
+                            <span class="total-calificaciones">(0 calificaciones)</span>
+                        </div>
+
+                        <div class="corazones-votacion" aria-label="Elige de 1 a 5 corazones">
+                            <button type="button" class="corazon-voto" data-rating="1" aria-label="1 corazón">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="2" aria-label="2 corazones">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="3" aria-label="3 corazones">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="4" aria-label="4 corazones">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="5" aria-label="5 corazones">♡</button>
+                        </div>
+
+                        <p class="mensaje-calificacion" aria-live="polite">
+                            ¡Califica esta experiencia! ❤️
+                        </p>
+                        <p class="voto-usuario" aria-live="polite"></p>
+                        <div class="lluvia-corazones" aria-hidden="true"></div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- POSADA VICTORIA -->
+            <article class="alojamiento">
+                <div class="alojamiento-imagen">
+                    <img
+                        src="{% static 'img/posada.jpg' %}"
+                        alt="Posada Victoria"
+                        loading="lazy"
+                    >
+                </div>
+
+                <div class="alojamiento-contenido">
+                    <span class="etiqueta-card">Posada</span>
+                    <h3>Posada Victoria</h3>
+                    <p>
+                        Un espacio sencillo y tranquilo para descansar
+                        y disfrutar tu estancia.
+                    </p>
+
+                    <div class="datos-alojamiento">
+                        <div class="dato">
+                            <strong>Tarifa aproximada:</strong>
+                            Desde $650 MXN por noche.
+                        </div>
+                        <div class="dato">
+                            <strong>Habitaciones:</strong>
+                            10 habitaciones sencillas y dobles.
+                        </div>
+                        <div class="dato">
+                            <strong>Servicios:</strong>
+                            Wi-Fi, estacionamiento, agua caliente y limpieza diaria.
+                        </div>
+                    </div>
+
+                    <a
+                        class="enlace-ubicacion"
+                        href="https://www.google.com/maps/search/?api=1&query=Posada+Victoria+Villa+de+Allende+Estado+de+Mexico"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Ver ubicación en Google Maps →
+                    </a>
+
+                    <div
+                        class="calificacion"
+                        data-item-id="posada-victoria"
+                        data-api-url="{% url 'calificaciones_api' %}"
+                        data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+                        data-login-url="{% url 'login' %}"
+                    >
+                        <span class="calificacion-titulo">Calificación</span>
+
+                        <div class="resumen-calificacion" aria-live="polite">
+                            <span class="calificacion-numero">0.0</span>
+                            <span class="corazones-promedio" aria-label="Calificación general">
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                                <span class="corazon-promedio">♡</span>
+                            </span>
+                            <span class="total-calificaciones">(0 calificaciones)</span>
+                        </div>
+
+                        <div class="corazones-votacion" aria-label="Elige de 1 a 5 corazones">
+                            <button type="button" class="corazon-voto" data-rating="1" aria-label="1 corazón">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="2" aria-label="2 corazones">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="3" aria-label="3 corazones">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="4" aria-label="4 corazones">♡</button>
+                            <button type="button" class="corazon-voto" data-rating="5" aria-label="5 corazones">♡</button>
+                        </div>
+
+                        <p class="mensaje-calificacion" aria-live="polite">
+                            ¡Califica esta experiencia! ❤️
+                        </p>
+                        <p class="voto-usuario" aria-live="polite"></p>
+                        <div class="lluvia-corazones" aria-hidden="true"></div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- HOSPEDAJES DINÁMICOS -->
+            {% for producto in productos %}
+                {% if producto.categoria == "hospedaje" %}
+                    <article class="alojamiento">
+                        {% if producto.imagen %}
+                            <div class="alojamiento-imagen">
+                                <img
+                                    src="{{ producto.imagen.url }}"
+                                    alt="{{ producto.nombre }}"
+                                    loading="lazy"
+                                >
+                            </div>
+                        {% endif %}
+
+                        <div class="alojamiento-contenido">
+                            <span class="etiqueta-card">Hospedaje local</span>
+                            <h3>{{ producto.nombre }}</h3>
+                            <p>{{ producto.descripcion }}</p>
+
+                            <div class="datos-alojamiento">
+                                <div class="dato">
+                                    <strong>Tarifa aproximada:</strong>
+                                    Desde $850 MXN por noche.
+                                </div>
+                                <div class="dato">
+                                    <strong>Habitaciones:</strong>
+                                    Habitaciones sencillas, dobles y familiares.
+                                </div>
+                                <div class="dato">
+                                    <strong>Servicios:</strong>
+                                    Wi-Fi, estacionamiento y limpieza diaria.
+                                </div>
+                            </div>
+
+                            {% if producto.direccion %}
+                                <a
+                                    class="enlace-ubicacion"
+                                    href="https://www.google.com/maps/search/?api=1&query={{ producto.nombre|urlencode }}+{{ producto.direccion|urlencode }}+Villa+de+Allende+Estado+de+Mexico"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Ver ubicación en Google Maps →
+                                </a>
+                            {% else %}
+                                <a
+                                    class="enlace-ubicacion"
+                                    href="https://www.google.com/maps/search/?api=1&query={{ producto.nombre|urlencode }}+Villa+de+Allende+Estado+de+Mexico"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Ver ubicación en Google Maps →
+                                </a>
+                            {% endif %}
+
+                            <div
+                                class="calificacion"
+                                data-item-id="producto-{{ producto.id }}"
+                                data-api-url="{% url 'calificaciones_api' %}"
+                                data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+                                data-login-url="{% url 'login' %}"
+                            >
+                                <span class="calificacion-titulo">Calificación</span>
+
+                                <div class="resumen-calificacion" aria-live="polite">
+                                    <span class="calificacion-numero">0.0</span>
+                                    <span class="corazones-promedio" aria-label="Calificación general">
+                                        <span class="corazon-promedio">♡</span>
+                                        <span class="corazon-promedio">♡</span>
+                                        <span class="corazon-promedio">♡</span>
+                                        <span class="corazon-promedio">♡</span>
+                                        <span class="corazon-promedio">♡</span>
+                                    </span>
+                                    <span class="total-calificaciones">(0 calificaciones)</span>
+                                </div>
+
+                                <div class="corazones-votacion" aria-label="Elige de 1 a 5 corazones">
+                                    <button type="button" class="corazon-voto" data-rating="1" aria-label="1 corazón">♡</button>
+                                    <button type="button" class="corazon-voto" data-rating="2" aria-label="2 corazones">♡</button>
+                                    <button type="button" class="corazon-voto" data-rating="3" aria-label="3 corazones">♡</button>
+                                    <button type="button" class="corazon-voto" data-rating="4" aria-label="4 corazones">♡</button>
+                                    <button type="button" class="corazon-voto" data-rating="5" aria-label="5 corazones">♡</button>
+                                </div>
+
+                                <p class="mensaje-calificacion" aria-live="polite">
+                                    ¡Califica esta experiencia! ❤️
+                                </p>
+                                <p class="voto-usuario" aria-live="polite"></p>
+                                <div class="lluvia-corazones" aria-hidden="true"></div>
+                            </div>
+                        </div>
+                    </article>
+                {% endif %}
+            {% endfor %}
+        </section>
+
+        <!-- CONTACTO -->
+        <section class="contacto">
+            <div>
+                <h2>¿Quieres más información?</h2>
+                <p>
+                    Escríbenos para consultar sobre tu visita a Villa 360.
+                </p>
+            </div>
+
+            <a class="boton-contacto" href="{% url 'contacto' %}">
+                Contactar
+            </a>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>©️ 2026 Villa 360. Todos los derechos reservados.</p>
+    </footer>
+
+    <!-- JAVASCRIPT DE CALIFICACIONES -->
+    <script>
+        const csrfToken = document.querySelector(
+            '#csrf-form [name="csrfmiddlewaretoken"]'
+        ).value;
+
+        function mostrarEstadisticas(contenedor, stats) {
+            const puntuacion = Number(stats.promedio || 0);
+            const total = Number(stats.total || 0);
+
+            contenedor.querySelector(".calificacion-numero").textContent =
+                puntuacion.toFixed(1);
+
+            contenedor.querySelector(".total-calificaciones").textContent =
+                `(${total} ${total === 1 ? "calificación" : "calificaciones"})`;
+
+            contenedor.querySelectorAll(".corazon-promedio").forEach(
+                (corazon, indice) => {
+                    const valorCorazon = indice + 1;
+                    corazon.classList.remove("completo", "medio");
+
+                    if (puntuacion >= valorCorazon) {
+                        corazon.textContent = "♥";
+                        corazon.classList.add("completo");
+                    } else if (puntuacion >= valorCorazon - 0.5) {
+                        corazon.textContent = "♥";
+                        corazon.classList.add("medio");
+                    } else {
+                        corazon.textContent = "♡";
+                    }
+                }
+            );
+        }
+
+        function pintarVotoUsuario(contenedor, puntuacion) {
+            contenedor.querySelectorAll(".corazon-voto").forEach(boton => {
+                const valor = Number(boton.dataset.rating);
+                const seleccionado = valor <= puntuacion;
+
+                boton.textContent = seleccionado ? "♥" : "♡";
+                boton.classList.toggle("seleccionado", seleccionado);
+            });
+        }
+
+        function crearCorazones(contenedor) {
+            for (let i = 0; i < 22; i++) {
+                const corazon = document.createElement("span");
+                corazon.classList.add("corazon-volando");
+                corazon.textContent = "♥";
+
+                const x = Math.random() * 180 - 90;
+                const y = -(Math.random() * 80 + 20);
+                const xFinal = Math.random() * 320 - 160;
+                const yFinal = -(Math.random() * 190 + 70);
+
+                corazon.style.left = "50%";
+                corazon.style.top = "50%";
+                corazon.style.setProperty("--x", `${x}px`);
+                corazon.style.setProperty("--y", `${y}px`);
+                corazon.style.setProperty("--x-final", `${xFinal}px`);
+                corazon.style.setProperty("--y-final", `${yFinal}px`);
+                corazon.style.animationDelay =
+                    `${Math.random() * 0.25}s`;
+
+                contenedor.appendChild(corazon);
+
+                setTimeout(() => {
+                    corazon.remove();
+                }, 1800);
+            }
+        }
+
+        document.querySelectorAll(".calificacion").forEach(contenedor => {
+            const itemId = contenedor.dataset.itemId;
+            const apiUrl = contenedor.dataset.apiUrl;
+            const estaAutenticado =
+                contenedor.dataset.authenticated === "true";
+
+            const mensaje = contenedor.querySelector(
+                ".mensaje-calificacion"
+            );
+            const votoUsuario = contenedor.querySelector(".voto-usuario");
+            const lluvia = contenedor.querySelector(".lluvia-corazones");
+            const botones = contenedor.querySelectorAll(".corazon-voto");
+
+            async function cargarCalificacion() {
+                const parametros = new URLSearchParams({
+                    item_id: itemId
+                });
+
+                try {
+                    const respuesta = await fetch(
+                        `${apiUrl}?${parametros.toString()}`
+                    );
+
+                    if (!respuesta.ok) {
+                        throw new Error("No se pudo cargar la calificación.");
+                    }
+
+                    const datos = await respuesta.json();
+                    mostrarEstadisticas(contenedor, datos.stats);
+
+                    if (datos.usuario_voto) {
+                        pintarVotoUsuario(
+                            contenedor,
+                            Number(datos.usuario_voto)
+                        );
+
+                        votoUsuario.textContent =
+                            `Tu voto guardado: ${datos.usuario_voto} corazones`;
+                    }
+                } catch (error) {
+                    console.error(error);
+                    contenedor.querySelector(
+                        ".calificacion-numero"
+                    ).textContent = "—";
+                    contenedor.querySelector(
+                        ".total-calificaciones"
+                    ).textContent = "No disponible";
+                }
+            }
+
+            cargarCalificacion();
+
+            if (!estaAutenticado) {
+                mensaje.innerHTML =
+                    `Inicia sesión para votar. ` +
+                    `<a href="${contenedor.dataset.loginUrl}">Iniciar sesión</a>`;
+
+                botones.forEach(boton => {
+                    boton.disabled = true;
+                    boton.title = "Inicia sesión para calificar";
+                });
+
+                return;
+            }
+
+            botones.forEach(boton => {
+                boton.addEventListener("click", async function () {
+                    const rating = Number(this.dataset.rating);
+
+                    botones.forEach(elemento => {
+                        elemento.disabled = true;
+                    });
+
+                    try {
+                        const respuesta = await fetch(apiUrl, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRFToken": csrfToken
+                            },
+                            body: JSON.stringify({
+                                item_id: itemId,
+                                rating: rating
+                            })
+                        });
+
+                        const datos = await respuesta.json();
+
+                        if (!respuesta.ok) {
+                            throw new Error(
+                                datos.error ||
+                                "No se pudo guardar tu calificación."
+                            );
+                        }
+
+                        mostrarEstadisticas(contenedor, datos.stats);
+                        pintarVotoUsuario(contenedor, rating);
+
+                        mensaje.textContent = "¡Gracias por tu calificación! ❤️";
+                        votoUsuario.textContent =
+                            `Tu voto guardado: ${rating} ` +
+                            `${rating === 1 ? "corazón" : "corazones"}`;
+
+                        crearCorazones(lluvia);
+                    } catch (error) {
+                        console.error(error);
+                        mensaje.textContent = error.message;
+                    } finally {
+                        botones.forEach(elemento => {
+                            elemento.disabled = false;
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

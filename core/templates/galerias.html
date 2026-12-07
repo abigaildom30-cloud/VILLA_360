@@ -1,0 +1,584 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería | Villa 360</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            color: #243c2d;
+            background: #f3f8ed;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 12px 5%;
+            border-bottom: 1px solid #dce8d9;
+            background: rgba(243, 248, 237, .96);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #174b31;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .nav a {
+            padding: 9px 11px;
+            border-radius: 20px;
+            color: #174b31;
+            font-size: .9rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .nav a:hover,
+        .nav a:focus-visible {
+            transform: translateY(-2px);
+            background: #dff2d1;
+            color: #26734b;
+        }
+
+        .hero {
+            position: relative;
+            display: grid;
+            min-height: 330px;
+            place-items: center;
+            overflow: hidden;
+            padding: 45px 20px;
+            color: #fff;
+            text-align: center;
+            background:
+                linear-gradient(110deg, rgba(20, 54, 35, .91), rgba(38, 115, 75, .72)),
+                url("{% static 'img/CH3.png' %}") center / cover;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 760px;
+            animation: aparecer .8s ease both;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, .55);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .12);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 15px 0 10px;
+            font-family: Georgia, serif;
+            font-size: clamp(2.5rem, 7vw, 4.5rem);
+        }
+
+        .hero p {
+            max-width: 650px;
+            margin: 0 auto;
+            color: rgba(255, 255, 255, .92);
+            line-height: 1.7;
+        }
+
+        .hero-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 18px;
+            padding: 12px 20px;
+            border: 1px solid rgba(255, 255, 255, .75);
+            border-radius: 999px;
+            color: #174b31;
+            background: #fff;
+            font-weight: 750;
+            text-decoration: none;
+            transition: transform .2s, background .2s, box-shadow .2s;
+        }
+
+        .hero-button:hover,
+        .hero-button:focus-visible {
+            transform: translateY(-2px);
+            background: #eaf4e5;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+        }
+
+        .hero-button:focus-visible {
+            outline: 3px solid #d5b772;
+            outline-offset: 3px;
+        }
+
+        .container {
+            width: min(1150px, 92%);
+            margin: 0 auto;
+            padding: 38px 0 60px;
+        }
+
+        .section-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 0 32px;
+        }
+
+        .section-links a {
+            padding: 9px 15px;
+            border: 1px solid #cfe2c9;
+            border-radius: 999px;
+            background: #fff;
+            color: #26734b;
+            font-size: .9rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform .2s, background .2s;
+        }
+
+        .section-links a:hover {
+            transform: translateY(-2px);
+            background: #dff2d1;
+        }
+
+        .gallery-section {
+            margin-bottom: 27px;
+            padding: 25px;
+            border: 1px solid #e1e9dd;
+            border-radius: 21px;
+            background: #fff;
+            box-shadow: 0 10px 28px rgba(31, 65, 40, .09);
+            animation: subir .65s ease both;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 19px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            color: #174b31;
+            font-family: Georgia, serif;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+        }
+
+        .section-heading p {
+            margin: 5px 0 0;
+            color: #647568;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .photo {
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+            border-radius: 15px;
+            background: #dff2d1;
+            cursor: zoom-in;
+        }
+
+        .photo img {
+            display: block;
+            width: 100%;
+            height: 225px;
+            object-fit: cover;
+            transition: transform .55s, filter .35s;
+        }
+
+        .photo:hover img {
+            transform: scale(1.08);
+            filter: brightness(.78);
+        }
+
+        .photo figcaption {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            padding: 34px 14px 13px;
+            color: #fff;
+            font-weight: 750;
+            background: linear-gradient(transparent, rgba(12, 38, 23, .78));
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity .25s, transform .25s;
+        }
+
+        .photo:hover figcaption,
+        .photo:focus-within figcaption {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .empty-message {
+            padding: 18px;
+            border-radius: 12px;
+            background: #e8f4df;
+            color: #526c58;
+            text-align: center;
+        }
+
+        footer {
+            padding: 23px;
+            background: #174b31;
+            color: #e2f1e4;
+            text-align: center;
+        }
+
+        dialog {
+            width: min(900px, 92vw);
+            max-width: 900px;
+            padding: 12px;
+            border: 0;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 20px 70px rgba(0, 0, 0, .4);
+        }
+
+        dialog::backdrop {
+            background: rgba(9, 29, 17, .82);
+            backdrop-filter: blur(5px);
+        }
+
+        .lightbox-image {
+            display: block;
+            width: 100%;
+            max-height: 78vh;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+
+        .lightbox-caption {
+            margin: 10px 4px 2px;
+            color: #174b31;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes subir {
+            from { opacity: 0; transform: translateY(22px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 700px) {
+            .site-header {
+                position: static;
+            }
+
+            .gallery-section {
+                padding: 18px;
+            }
+
+            .photo figcaption {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'home' %}">
+            <img src="{% static 'img/logo.png' %}" alt="Logo de Villa 360">
+            <span>Villa 360</span>
+        </a>
+
+        <nav class="nav" aria-label="Navegación principal">
+            <a href="{% url 'home' %}">Inicio</a>
+            <a href="{% url 'destinos' %}">Destinos</a>
+            <a href="{% url 'gastronomia' %}">Gastronomía</a>
+            <a href="{% url 'galerias' %}">Galería</a>
+            <a href="{% url 'emprendimientos' %}">Emprendimientos</a>
+            <a href="{% url 'hospedaje' %}">Hospedaje</a>
+            <a href="{% url 'contacto' %}">Contacto</a>
+            <a href="{% url 'preguntas_frecuentes' %}">preguntas_frecuentes</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">Lugares y momentos</span>
+            <h1>Galería de Villa 360</h1>
+            <p>Explora en imágenes los paisajes, las comunidades y los sitios representativos de la región.</p>
+
+            <a class="hero-button" href="{% url 'destinos' %}">
+                Explorar destinos <span aria-hidden="true">→</span>
+            </a>
+        </div>
+    </section>
+
+    <main class="container">
+        <nav class="section-links" aria-label="Secciones de la galería">
+            <a href="#chalmita">Chalmita</a>
+            <a href="#valle-escondido">Valle Escondido</a>
+            <a href="#la-charca">La Charca</a>
+            <a href="#san-jose">San José</a>
+            <a href="#fotos-registradas">Más fotografías</a>
+        </nav>
+
+        <section class="gallery-section" id="chalmita">
+            <div class="section-heading">
+                <div>
+                    <h2>Chalmita</h2>
+                    <p>Imágenes de Chalmita y sus paisajes.</p>
+                </div>
+            </div>
+
+            <div class="gallery-grid">
+                <figure class="photo">
+                    <img src="{% static 'img/CH3.png' %}" alt="Chalmita" loading="lazy">
+                    <figcaption>Chalmita</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/chalmita.jpg' %}" alt="Paisaje de Chalmita" loading="lazy">
+                    <figcaption>Paisaje de Chalmita</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/CH4.png' %}" alt="Vista de Chalmita" loading="lazy">
+                    <figcaption>Vista de Chalmita</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="gallery-section" id="valle-escondido">
+            <div class="section-heading">
+                <div>
+                    <h2>Valle Escondido</h2>
+                    <p>Imágenes del valle y su entorno natural.</p>
+                </div>
+            </div>
+
+            <div class="gallery-grid">
+                <figure class="photo">
+                    <img src="{% static 'img/VA1.png' %}" alt="Valle Escondido" loading="lazy">
+                    <figcaption>Valle Escondido</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/VA2.png' %}" alt="Paisaje natural del valle" loading="lazy">
+                    <figcaption>Paisaje natural</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/VA3.png' %}" alt="Vista del valle" loading="lazy">
+                    <figcaption>Vista del valle</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="gallery-section" id="la-charca">
+            <div class="section-heading">
+                <div>
+                    <h2>La Charca</h2>
+                    <p>Imágenes de este lugar natural y recreativo.</p>
+                </div>
+            </div>
+
+            <div class="gallery-grid">
+                <figure class="photo">
+                    <img src="{% static 'img/C3.png' %}" alt="La Charca" loading="lazy">
+                    <figcaption>La Charca</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/C4.png' %}" alt="Paisaje de La Charca" loading="lazy">
+                    <figcaption>Paisaje de La Charca</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/C5.png' %}" alt="Vista de La Charca" loading="lazy">
+                    <figcaption>Vista del lugar</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/C6.png' %}" alt="Otra vista de La Charca" loading="lazy">
+                    <figcaption>La Charca</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/CHARCA 1.png' %}" alt="Fotografía de La Charca" loading="lazy">
+                    <figcaption>La Charca</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="gallery-section" id="san-jose">
+            <div class="section-heading">
+                <div>
+                    <h2>San José</h2>
+                    <p>Imágenes de San José y sus lugares representativos.</p>
+                </div>
+            </div>
+
+            <div class="gallery-grid">
+                <figure class="photo">
+                    <img src="{% static 'img/SA1.jpeg' %}" alt="Palacio municipal" loading="lazy">
+                    <figcaption>Palacio municipal</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/SA2.jpeg' %}" alt="Jaripeo" loading="lazy">
+                    <figcaption>Jaripeo</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/SA3.jpeg' %}" alt="Iglesia de San José" loading="lazy">
+                    <figcaption>Iglesia de San José</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/SA4.jpeg' %}" alt="Plaza de toros" loading="lazy">
+                    <figcaption>Plaza de toros</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/SA6.png' %}" alt="Desfile" loading="lazy">
+                    <figcaption>Desfile</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/SA7.png' %}" alt="Centro de San José" loading="lazy">
+                    <figcaption>Centro de San José</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/SA8.png' %}" alt="Plaza de toros de San José" loading="lazy">
+                    <figcaption>Plaza de toros</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/SA9.png' %}" alt="Vista de San José" loading="lazy">
+                    <figcaption>San José</figcaption>
+                </figure>
+
+                <figure class="photo">
+                    <img src="{% static 'img/SA10.png' %}" alt="Baile tradicional" loading="lazy">
+                    <figcaption>Baile tradicional</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="gallery-section" id="fotos-registradas">
+            <div class="section-heading">
+                <div>
+                    <h2>Más fotografías</h2>
+                    <p>Imágenes agregadas desde el panel de administración.</p>
+                </div>
+            </div>
+
+            <div class="gallery-grid">
+                {% for producto in productos %}
+                    {% if producto.categoria == "galeria" or producto.categoria == "artesania" %}
+                        {% if producto.imagen %}
+                            <figure class="photo">
+                                <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" loading="lazy">
+                                <figcaption>{{ producto.nombre }}</figcaption>
+                            </figure>
+                        {% endif %}
+                    {% endif %}
+                {% empty %}
+                    <p class="empty-message">No hay fotografías adicionales registradas.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <dialog id="lightbox" aria-label="Imagen ampliada">
+        <img class="lightbox-image" src="" alt="">
+        <p class="lightbox-caption"></p>
+    </dialog>
+
+    <footer>
+        <p>© 2026 Villa 360. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        const lightbox = document.getElementById("lightbox");
+        const lightboxImage = lightbox.querySelector(".lightbox-image");
+        const lightboxCaption = lightbox.querySelector(".lightbox-caption");
+
+        document.querySelectorAll(".photo img").forEach(image => {
+            image.addEventListener("click", () => {
+                lightboxImage.src = image.src;
+                lightboxImage.alt = image.alt;
+                lightboxCaption.textContent =
+                    image.closest(".photo").querySelector("figcaption")?.textContent ||
+                    image.alt;
+                lightbox.showModal();
+            });
+        });
+
+        lightbox.addEventListener("click", event => {
+            if (event.target === lightbox) {
+                lightbox.close();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,831 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Descubre la gastronomía tradicional de Villa de Allende.">
+    <title>Gastronomía | Villa 360</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            color: #243c2d;
+            background: #f3f8ed;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 12px 5%;
+            border-bottom: 1px solid #dce8d9;
+            background: rgba(243, 248, 237, .96);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #174b31;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .nav a {
+            padding: 9px 11px;
+            border-radius: 20px;
+            color: #174b31;
+            font-size: .9rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background .2s, color .2s, transform .2s;
+        }
+
+        .nav a:hover,
+        .nav a:focus-visible {
+            transform: translateY(-2px);
+            background: #dff2d1;
+            color: #26734b;
+        }
+
+        .hero {
+            position: relative;
+            display: grid;
+            min-height: 340px;
+            place-items: center;
+            overflow: hidden;
+            padding: 50px 20px;
+            color: #fff;
+            text-align: center;
+            background:
+                linear-gradient(110deg, rgba(20, 54, 35, .86), rgba(38, 115, 75, .62)),
+                url("{% static 'img/tamales.jpeg' %}") center 48% / cover;
+        }
+
+        .hero::after {
+            position: absolute;
+            right: -80px;
+            bottom: -180px;
+            width: 360px;
+            height: 360px;
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 50%;
+            content: "";
+            animation: flotar 7s ease-in-out infinite;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 760px;
+            animation: aparecer .8s ease both;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, .55);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .12);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 15px 0 10px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.5rem, 7vw, 4.5rem);
+        }
+
+        .hero p {
+            max-width: 650px;
+            margin: 0 auto;
+            color: rgba(255, 255, 255, .92);
+            line-height: 1.7;
+        }
+
+        .container {
+            width: min(1150px, 92%);
+            margin: 0 auto;
+            padding: 50px 0 65px;
+        }
+
+        .intro {
+            max-width: 720px;
+            margin: 0 auto 32px;
+            text-align: center;
+        }
+
+        .intro h2 {
+            margin: 0 0 10px;
+            color: #174b31;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(1.9rem, 4vw, 2.7rem);
+        }
+
+        .intro p {
+            margin: 0;
+            color: #647568;
+            line-height: 1.7;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 22px;
+        }
+
+        .food-card {
+            overflow: hidden;
+            border: 1px solid #e1e9dd;
+            border-radius: 19px;
+            background: #fff;
+            box-shadow: 0 10px 28px rgba(31, 65, 40, .09);
+            animation: subir .65s ease both;
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .food-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 18px 38px rgba(31, 65, 40, .16);
+        }
+
+        .food-image {
+            height: 225px;
+            overflow: hidden;
+            background: #dff2d1;
+        }
+
+        .food-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .55s;
+        }
+
+        .food-card:hover .food-image img {
+            transform: scale(1.07);
+        }
+
+        .food-content {
+            padding: 20px;
+        }
+
+        .food-content h3 {
+            margin: 0 0 9px;
+            color: #174b31;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.35rem;
+        }
+
+        .food-content > p {
+            margin: 0;
+            color: #647568;
+            line-height: 1.7;
+        }
+
+        .tag {
+            display: inline-block;
+            margin-bottom: 12px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: #e8f4df;
+            color: #26734b;
+            font-size: .76rem;
+            font-weight: 750;
+        }
+
+        /* CALIFICACIÓN */
+        .calificacion {
+            position: relative;
+            overflow: hidden;
+            margin-top: 18px;
+            padding: 16px 12px;
+            border-top: 1px solid #eee1e4;
+            border-radius: 14px;
+            background: #fff7f8;
+            text-align: center;
+        }
+
+        .calificacion-titulo {
+            display: block;
+            margin-bottom: 8px;
+            color: #6e2635;
+            font-size: .95rem;
+            font-weight: 800;
+        }
+
+        .resumen-calificacion {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 10px;
+        }
+
+        .calificacion-numero {
+            color: #243c2d;
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .corazones-promedio {
+            display: inline-flex;
+            gap: 1px;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .corazon-promedio {
+            color: #d8cfd1;
+        }
+
+        .corazon-promedio.completo {
+            color: #d9002b;
+        }
+
+        .corazon-promedio.medio {
+            background: linear-gradient(90deg, #d9002b 50%, #d8cfd1 50%);
+            background-clip: text;
+            color: transparent;
+        }
+
+        .total-calificaciones {
+            color: #647568;
+            font-size: .8rem;
+        }
+
+        .corazones-votacion {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .corazon-voto {
+            position: relative;
+            z-index: 2;
+            padding: 0 3px;
+            border: 0;
+            background: transparent;
+            color: #d9002b;
+            font-size: 34px;
+            line-height: 1;
+            cursor: pointer;
+            transition: transform .2s ease, color .2s ease;
+        }
+
+        .corazon-voto:hover,
+        .corazon-voto:focus-visible {
+            color: #ff1744;
+            transform: scale(1.2);
+        }
+
+        .corazon-voto.seleccionado {
+            color: #d9002b;
+            transform: scale(1.1);
+        }
+
+        .corazon-voto:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+
+        .mensaje-calificacion,
+        .voto-usuario {
+            position: relative;
+            z-index: 2;
+            margin: 8px 0 0;
+            color: #8b4050;
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .voto-usuario:empty {
+            display: none;
+        }
+
+        .mensaje-calificacion a {
+            color: #6e2635;
+            font-weight: 800;
+        }
+
+        .corazon-volando {
+            position: absolute;
+            z-index: 5;
+            pointer-events: none;
+            color: #e00032;
+            font-size: 20px;
+            animation: explosionCorazon 1.4s ease-out forwards;
+        }
+
+        @keyframes explosionCorazon {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(.3) rotate(0deg);
+            }
+
+            45% {
+                opacity: 1;
+                transform:
+                    translate(var(--x), var(--y))
+                    scale(1.3)
+                    rotate(20deg);
+            }
+
+            100% {
+                opacity: 0;
+                transform:
+                    translate(var(--x-final), var(--y-final))
+                    scale(.7)
+                    rotate(45deg);
+            }
+        }
+
+        footer {
+            padding: 23px;
+            background: #174b31;
+            color: #e2f1e4;
+            text-align: center;
+        }
+
+        footer p {
+            margin: 0;
+        }
+
+        @keyframes aparecer {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes subir {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes flotar {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-16px);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .site-header {
+                position: static;
+            }
+
+            .hero {
+                min-height: 280px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .corazon-voto {
+                font-size: 30px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+
+            .corazon-volando {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Token CSRF necesario para guardar votos en Django -->
+    <form id="csrf-form" hidden>
+        {% csrf_token %}
+    </form>
+
+    <header class="site-header">
+        <a class="brand" href="{% url 'home' %}">
+            <img src="{% static 'img/logo.png' %}" alt="Logo de Villa 360">
+            <span>Villa 360</span>
+        </a>
+
+        <nav class="nav" aria-label="Navegación principal">
+            <a href="{% url 'home' %}">Inicio</a>
+            <a href="{% url 'destinos' %}">Destinos</a>
+            <a href="{% url 'gastronomia' %}">Gastronomía</a>
+            <a href="{% url 'galerias' %}">Galería</a>
+            <a href="{% url 'emprendimientos' %}">Emprendimientos</a>
+            <a href="{% url 'hospedaje' %}">Hospedaje</a>
+            <a href="{% url 'contacto' %}">Contacto</a>
+            <a href="{% url 'preguntas_frecuentes' %}">Preguntas frecuentes</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">Sabores de la región</span>
+            <h1>Gastronomía local</h1>
+            <p>
+                Descubre recetas, ingredientes y platillos tradicionales
+                de Villa de Allende.
+            </p>
+        </div>
+    </section>
+
+    <main class="container">
+        <header class="intro">
+            <h2>Tradición en cada platillo</h2>
+            <p>
+                Una muestra de los sabores que forman parte de nuestra comunidad.
+            </p>
+        </header>
+
+        <section class="food-grid" aria-label="Platillos y productos gastronómicos">
+            <!-- BARBACOA -->
+            <article class="food-card">
+                <div class="food-image">
+                    <img
+                        src="{% static 'img/barbacoa.jpeg' %}"
+                        alt="Barbacoa tradicional"
+                        loading="lazy"
+                    >
+                </div>
+
+                <div class="food-content">
+                    <span class="tag">Platillo tradicional</span>
+                    <h3>Barbacoa</h3>
+                    <p>
+                        Se cocina lentamente en un horno subterráneo y suele
+                        acompañarse con consomé, tortillas y salsa.
+                    </p>
+
+                    {% include "partials/calificacion.html" with item_id="gastronomia-barbacoa" %}
+                </div>
+            </article>
+
+            <!-- TRUCHA -->
+            <article class="food-card">
+                <div class="food-image">
+                    <img
+                        src="{% static 'img/trucha.jpeg' %}"
+                        alt="Trucha preparada"
+                        loading="lazy"
+                    >
+                </div>
+
+                <div class="food-content">
+                    <span class="tag">Producto local</span>
+                    <h3>Trucha</h3>
+                    <p>
+                        Puede prepararse al mojo de ajo, frita o empapelada
+                        con verduras.
+                    </p>
+
+                    {% include "partials/calificacion.html" with item_id="gastronomia-trucha" %}
+                </div>
+            </article>
+
+            <!-- MOLE -->
+            <article class="food-card">
+                <div class="food-image">
+                    <img
+                        src="{% static 'img/mole.jpeg' %}"
+                        alt="Mole tradicional"
+                        loading="lazy"
+                    >
+                </div>
+
+                <div class="food-content">
+                    <span class="tag">Receta tradicional</span>
+                    <h3>Mole tradicional</h3>
+                    <p>
+                        Platillo emblemático que suele servirse con pollo
+                        o guajolote, arroz y tortillas.
+                    </p>
+
+                    {% include "partials/calificacion.html" with item_id="gastronomia-mole" %}
+                </div>
+            </article>
+
+            <!-- TAMALES -->
+            <article class="food-card">
+                <div class="food-image">
+                    <img
+                        src="{% static 'img/tamales.jpeg' %}"
+                        alt="Tamales tradicionales"
+                        loading="lazy"
+                    >
+                </div>
+
+                <div class="food-content">
+                    <span class="tag">Hecho en casa</span>
+                    <h3>Tamales</h3>
+                    <p>
+                        Se preparan con masa de maíz y se envuelven en hojas.
+                        Pueden ser salados o dulces.
+                    </p>
+
+                    {% include "partials/calificacion.html" with item_id="gastronomia-tamales" %}
+                </div>
+            </article>
+
+            <!-- HONGOS -->
+            <article class="food-card">
+                <div class="food-image">
+                    <img
+                        src="{% static 'img/hongos.png' %}"
+                        alt="Hongos de temporada"
+                        loading="lazy"
+                    >
+                </div>
+
+                <div class="food-content">
+                    <span class="tag">De temporada</span>
+                    <h3>Hongos de temporada</h3>
+                    <p>
+                        Ingredientes frescos que se utilizan en distintos
+                        platillos de la región.
+                    </p>
+
+                    {% include "partials/calificacion.html" with item_id="gastronomia-hongos" %}
+                </div>
+            </article>
+
+            <!-- PRODUCTOS GASTRONÓMICOS DINÁMICOS -->
+            {% for producto in productos %}
+                {% if producto.categoria == "gastronomia" %}
+                    <article class="food-card">
+                        {% if producto.imagen %}
+                            <div class="food-image">
+                                <img
+                                    src="{{ producto.imagen.url }}"
+                                    alt="{{ producto.nombre }}"
+                                    loading="lazy"
+                                >
+                            </div>
+                        {% endif %}
+
+                        <div class="food-content">
+                            <span class="tag">Gastronomía local</span>
+                            <h3>{{ producto.nombre }}</h3>
+                            <p>{{ producto.descripcion }}</p>
+
+                            {% with item_id="gastronomia-producto-"|add:producto.id|stringformat:"s" %}
+                                {% include "partials/calificacion.html" with item_id=item_id %}
+                            {% endwith %}
+                        </div>
+                    </article>
+                {% endif %}
+            {% endfor %}
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Villa 360. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        const csrfInput = document.querySelector(
+            '#csrf-form [name="csrfmiddlewaretoken"]'
+        );
+        const csrfToken = csrfInput ? csrfInput.value : "";
+
+        function mostrarEstadisticas(contenedor, stats) {
+            const puntuacion = Number(stats.promedio || 0);
+            const total = Number(stats.total || 0);
+            const puntuacionVisual = Math.round(puntuacion * 2) / 2;
+
+            contenedor.querySelector(".calificacion-numero").textContent =
+                puntuacion.toFixed(1);
+
+            contenedor.querySelector(".total-calificaciones").textContent =
+                `(${total} ${total === 1 ? "calificación" : "calificaciones"})`;
+
+            contenedor.querySelectorAll(".corazon-promedio").forEach(
+                (corazon, indice) => {
+                    const posicion = indice + 1;
+                    corazon.classList.remove("completo", "medio");
+
+                    if (puntuacionVisual >= posicion) {
+                        corazon.textContent = "♥";
+                        corazon.classList.add("completo");
+                    } else if (puntuacionVisual >= posicion - 0.5) {
+                        corazon.textContent = "♥";
+                        corazon.classList.add("medio");
+                    } else {
+                        corazon.textContent = "♡";
+                    }
+                }
+            );
+        }
+
+        function pintarVotoUsuario(contenedor, puntuacion) {
+            contenedor.querySelectorAll(".corazon-voto").forEach(boton => {
+                const seleccionado =
+                    Number(boton.dataset.rating) <= puntuacion;
+
+                boton.textContent = seleccionado ? "♥" : "♡";
+                boton.classList.toggle("seleccionado", seleccionado);
+            });
+        }
+
+        function crearCorazones(contenedor) {
+            for (let i = 0; i < 22; i++) {
+                const corazon = document.createElement("span");
+                corazon.className = "corazon-volando";
+                corazon.textContent = "♥";
+
+                const x = Math.random() * 180 - 90;
+                const y = -(Math.random() * 80 + 20);
+                const xFinal = Math.random() * 320 - 160;
+                const yFinal = -(Math.random() * 190 + 70);
+
+                corazon.style.left = "50%";
+                corazon.style.top = "50%";
+                corazon.style.setProperty("--x", `${x}px`);
+                corazon.style.setProperty("--y", `${y}px`);
+                corazon.style.setProperty("--x-final", `${xFinal}px`);
+                corazon.style.setProperty("--y-final", `${yFinal}px`);
+                corazon.style.animationDelay =
+                    `${Math.random() * 0.25}s`;
+
+                contenedor.appendChild(corazon);
+                setTimeout(() => corazon.remove(), 1800);
+            }
+        }
+
+        document.querySelectorAll(".calificacion").forEach(contenedor => {
+            const itemId = contenedor.dataset.itemId;
+            const apiUrl = contenedor.dataset.apiUrl;
+            const autenticado =
+                contenedor.dataset.authenticated === "true";
+
+            const mensaje = contenedor.querySelector(".mensaje-calificacion");
+            const votoUsuario = contenedor.querySelector(".voto-usuario");
+            const botones = contenedor.querySelectorAll(".corazon-voto");
+            const lluvia = contenedor.querySelector(".lluvia-corazones");
+
+            async function cargarCalificacion() {
+                const parametros = new URLSearchParams({
+                    item_id: itemId
+                });
+
+                try {
+                    const respuesta = await fetch(
+                        `${apiUrl}?${parametros.toString()}`
+                    );
+
+                    const datos = await respuesta.json();
+
+                    if (!respuesta.ok) {
+                        throw new Error(
+                            datos.error || "No se pudo cargar la calificación."
+                        );
+                    }
+
+                    mostrarEstadisticas(contenedor, datos.stats);
+
+                    if (datos.usuario_voto) {
+                        pintarVotoUsuario(
+                            contenedor,
+                            Number(datos.usuario_voto)
+                        );
+
+                        votoUsuario.textContent =
+                            `Tu calificación guardada: ${datos.usuario_voto} corazones`;
+                    }
+                } catch (error) {
+                    console.error(error);
+                    contenedor.querySelector(
+                        ".calificacion-numero"
+                    ).textContent = "—";
+                    contenedor.querySelector(
+                        ".total-calificaciones"
+                    ).textContent = "No disponible";
+                }
+            }
+
+            cargarCalificacion();
+
+            if (!autenticado) {
+                mensaje.innerHTML =
+                    `Inicia sesión para calificar. ` +
+                    `<a href="${contenedor.dataset.loginUrl}">Iniciar sesión</a>`;
+
+                botones.forEach(boton => {
+                    boton.disabled = true;
+                    boton.title = "Inicia sesión para calificar";
+                });
+
+                return;
+            }
+
+            botones.forEach(boton => {
+                boton.addEventListener("click", async function () {
+                    const rating = Number(this.dataset.rating);
+
+                    botones.forEach(elemento => {
+                        elemento.disabled = true;
+                    });
+
+                    try {
+                        const respuesta = await fetch(apiUrl, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRFToken": csrfToken
+                            },
+                            body: JSON.stringify({
+                                item_id: itemId,
+                                rating: rating
+                            })
+                        });
+
+                        const datos = await respuesta.json();
+
+                        if (!respuesta.ok) {
+                            throw new Error(
+                                datos.error ||
+                                "No se pudo guardar la calificación."
+                            );
+                        }
+
+                        mostrarEstadisticas(contenedor, datos.stats);
+                        pintarVotoUsuario(contenedor, rating);
+
+                        mensaje.textContent =
+                            "¡Gracias por tu calificación! ❤️";
+                        votoUsuario.textContent =
+                            `Tu calificación guardada: ${rating} ` +
+                            `${rating === 1 ? "corazón" : "corazones"}`;
+
+                        crearCorazones(lluvia);
+                    } catch (error) {
+                        console.error(error);
+                        mensaje.textContent = error.message;
+                    } finally {
+                        botones.forEach(elemento => {
+                            elemento.disabled = false;
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

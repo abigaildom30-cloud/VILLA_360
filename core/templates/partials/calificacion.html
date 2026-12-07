@@ -1,0 +1,33 @@
+<div
+    class="calificacion"
+    data-item-id="{{ item_id }}"
+    data-api-url="{% url 'calificaciones_api' %}"
+    data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+    data-login-url="{% url 'login' %}"
+>
+    <span class="calificacion-titulo">Calificación</span>
+
+    <div class="resumen-calificacion" aria-live="polite">
+        <span class="calificacion-numero">0.0</span>
+        <span class="corazones-promedio">
+            <span class="corazon-promedio">♡</span>
+            <span class="corazon-promedio">♡</span>
+            <span class="corazon-promedio">♡</span>
+            <span class="corazon-promedio">♡</span>
+            <span class="corazon-promedio">♡</span>
+        </span>
+        <span class="total-calificaciones">(0 calificaciones)</span>
+    </div>
+
+    <div class="corazones-votacion" aria-label="Elige de 1 a 5 corazones">
+        <button type="button" class="corazon-voto" data-rating="1" aria-label="1 corazón">♡</button>
+        <button type="button" class="corazon-voto" data-rating="2" aria-label="2 corazones">♡</button>
+        <button type="button" class="corazon-voto" data-rating="3" aria-label="3 corazones">♡</button>
+        <button type="button" class="corazon-voto" data-rating="4" aria-label="4 corazones">♡</button>
+        <button type="button" class="corazon-voto" data-rating="5" aria-label="5 corazones">♡</button>
+    </div>
+
+    <p class="mensaje-calificacion">¡Califica este platillo! ❤️</p>
+    <p class="voto-usuario"></p>
+    <div class="lluvia-corazones" aria-hidden="true"></div>
+</div>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - Villa 360</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 35px 20px;
+            font-family: Georgia, "Times New Roman", Times, serif;
+            background-color: rgb(203, 246, 159);
+            color: rgb(45, 70, 38);
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .encabezado {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .encabezado h1 {
+            margin: 0 0 10px;
+            color: rgb(3, 99, 21);
+            font-size: clamp(2rem, 5vw, 2.8rem);
+        }
+
+        .encabezado p {
+            margin: 0;
+            color: rgb(73, 106, 55);
+            font-size: 1.05rem;
+        }
+
+        .reportes {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .tarjeta {
+            padding: 25px;
+            border: 2px solid rgb(144, 203, 101);
+            border-radius: 18px;
+            background-color: #fff;
+            box-shadow: 0 8px 20px rgba(45, 106, 13, 0.12);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .tarjeta:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(45, 106, 13, 0.18);
+        }
+
+        .icono {
+            display: grid;
+            width: 52px;
+            height: 52px;
+            margin-bottom: 18px;
+            place-items: center;
+            border-radius: 15px;
+            background-color: rgb(233, 248, 224);
+            font-size: 1.7rem;
+        }
+
+        .tarjeta h2 {
+            margin: 0 0 12px;
+            color: rgb(45, 106, 13);
+            font-size: 1.2rem;
+        }
+
+        .total {
+            margin: 0;
+            color: rgb(3, 99, 21);
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
+            font-weight: bold;
+        }
+
+        .nota {
+            margin: 8px 0 0;
+            color: rgb(100, 120, 94);
+            font-size: 0.9rem;
+        }
+
+        .volver {
+            display: block;
+            width: fit-content;
+            margin: 28px auto 0;
+            padding: 11px 18px;
+            border-radius: 9px;
+            background-color: rgb(3, 99, 21);
+            color: #fff;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+        }
+
+        .volver:hover {
+            background-color: rgb(45, 106, 13);
+        }
+
+        @media (max-width: 750px) {
+            .reportes {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="contenedor">
+        <header class="encabezado">
+            <h1>Reportes</h1>
+            <p>Resumen de la actividad de Villa 360.</p>
+        </header>
+
+        <section class="reportes" aria-label="Estadísticas del sitio">
+            <article class="tarjeta">
+                <div class="icono" aria-hidden="true">👁️</div>
+                <h2>Visitas al sitio</h2>
+                <p class="total">1,200</p>
+                <p class="nota">Visitas registradas</p>
+            </article>
+
+            <article class="tarjeta">
+                <div class="icono" aria-hidden="true">💰</div>
+                <h2>Ventas</h2>
+                <p class="total">$15,000</p>
+                <p class="nota">Total en pesos mexicanos</p>
+            </article>
+
+            <article class="tarjeta">
+                <div class="icono" aria-hidden="true">👥</div>
+                <h2>Usuarios activos</h2>
+                <p class="total">85</p>
+                <p class="nota">Usuarios registrados</p>
+            </article>
+        </section>
+
+        <a class="volver" href="{% url 'admin_panel' %}">Volver al panel</a>
+    </main>
+</body>
+</html>

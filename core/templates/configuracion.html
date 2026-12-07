@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración - Villa 360</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 18px;
+            display: grid;
+            place-items: center;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #183d2b;
+            background: rgb(203, 246, 159);
+        }
+
+        .configuracion {
+            width: 100%;
+            max-width: 650px;
+            padding: 36px;
+            border: 2px solid rgb(144, 203, 101);
+            border-radius: 22px;
+            background: rgb(255, 255, 255);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+        }
+
+        .encabezado {
+            margin-bottom: 24px;
+        }
+
+        .etiqueta {
+            color: rgb(45, 106, 13);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 8px 0;
+            color: rgb(20, 82, 45);
+            font-size: clamp(1.7rem, 4vw, 2.2rem);
+        }
+
+        .descripcion {
+            margin: 0;
+            color: rgb(73, 106, 55);
+            line-height: 1.6;
+        }
+
+        .mensaje {
+            margin: 0 0 20px;
+            padding: 12px 15px;
+            border: 1px solid rgb(164, 220, 148);
+            border-radius: 10px;
+            background: rgb(233, 248, 224);
+            color: rgb(23, 107, 69);
+        }
+
+        .campo {
+            margin-bottom: 22px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgb(45, 106, 13);
+            font-size: 0.93rem;
+            font-weight: 700;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid rgb(170, 201, 148);
+            border-radius: 10px;
+            outline: none;
+            background: rgb(250, 255, 246);
+            color: rgb(24, 61, 43);
+            font: inherit;
+        }
+
+        input[type="text"]:focus {
+            border-color: rgb(45, 106, 13);
+            box-shadow: 0 0 0 4px rgba(45, 106, 13, 0.08);
+        }
+
+        .color-opcion {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        input[type="color"] {
+            width: 58px;
+            height: 48px;
+            padding: 4px;
+            border: 1px solid rgb(170, 201, 148);
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .ayuda-color {
+            color: rgb(73, 106, 55);
+            font-size: 0.9rem;
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        button,
+        .volver {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 44px;
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 10px;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button {
+            background-color: {{ color|default:"#176b45" }};
+        }
+
+        button:hover {
+            filter: brightness(0.95);
+        }
+
+        .volver {
+            background: rgb(228, 242, 214);
+            color: rgb(24, 61, 43);
+        }
+
+        .volver:hover {
+            background: rgb(210, 233, 192);
+        }
+
+        @media (max-width: 480px) {
+            .configuracion {
+                padding: 27px 22px;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            .acciones button,
+            .acciones .volver {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="configuracion">
+        <header class="encabezado">
+            <span class="etiqueta">Panel de administración</span>
+            <h1>Configuración del sitio</h1>
+            <p class="descripcion">
+                Personaliza el título y el color principal de Villa 360.
+            </p>
+        </header>
+
+        {% if mensaje %}
+            <p class="mensaje" role="status">{{ mensaje }}</p>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="campo">
+                <label for="titulo">Título del sitio</label>
+                <input
+                    type="text"
+                    id="titulo"
+                    name="titulo"
+                    value="{{ titulo|default:'Villa 360' }}"
+                    placeholder="Escribe el título del sitio"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="color">Color principal</label>
+                <div class="color-opcion">
+                    <input
+                        type="color"
+                        id="color"
+                        name="color"
+                        value="{{ color|default:'#2d6a0d' }}"
+                    >
+                    <span class="ayuda-color">Selecciona el color principal del sitio.</span>
+                </div>
+            </div>
+
+            <div class="acciones">
+                <button type="submit">Guardar cambios</button>
+                <a class="volver" href="{% url 'admin_panel' %}">Volver al panel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

@@ -1,0 +1,570 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto | Villa 360</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            color: #243c2d;
+            background: #f3f8ed;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 12px 5%;
+            background: rgba(243, 248, 237, .96);
+            border-bottom: 1px solid #dce8d9;
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #174b31;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .nav a {
+            padding: 9px 11px;
+            border-radius: 20px;
+            color: #174b31;
+            font-size: .9rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .nav a:hover {
+            background: #dff2d1;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            display: grid;
+            min-height: 260px;
+            place-items: center;
+            padding: 40px 20px;
+            color: white;
+            text-align: center;
+            background: linear-gradient(
+                110deg,
+                rgba(15, 57, 36, .92),
+                rgba(38, 115, 75, .76)
+            );
+        }
+
+        .hero-content { animation: appear .8s ease both; }
+
+        .hero h1 {
+            margin: 10px 0;
+            font: 700 clamp(2.4rem, 6vw, 4rem) Georgia, serif;
+        }
+
+        .hero p { line-height: 1.7; }
+
+        .eyebrow {
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-size: .8rem;
+            font-weight: 800;
+        }
+
+        .container {
+            width: min(1200px, 92%);
+            margin: auto;
+            padding: 45px 0 60px;
+        }
+
+        .contact-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .form-card,
+        .comments-panel {
+            padding: 30px;
+            border: 1px solid #e1e9dd;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 10px 28px #1f412014;
+            animation: rise .7s ease both;
+        }
+
+        .form-card h2,
+        .comments-panel h2 {
+            margin: 0 0 8px;
+            color: #174b31;
+            font: 700 2rem Georgia, serif;
+        }
+
+        .form-card > p {
+            margin: 0 0 22px;
+            color: #647568;
+            line-height: 1.6;
+        }
+
+        .field { margin: 17px 0; }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #174b31;
+            font-weight: 700;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #d5e2d8;
+            border-radius: 9px;
+            background: #fbfdfb;
+            color: #243c2d;
+            font: inherit;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #26734b;
+            outline: 3px solid #26734b22;
+        }
+
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 10px;
+            background: #26734b;
+            color: white;
+            font: inherit;
+            font-weight: 750;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: #174b31;
+        }
+
+        /* Selector de estrellas */
+        .rating-input {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+
+        .rating-input input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            opacity: 0;
+        }
+
+        .rating-input label {
+            margin: 0;
+            color: #b7c3b9;
+            font-size: 2rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .rating-input label:hover,
+        .rating-input label:hover ~ label,
+        .rating-input input:checked ~ label {
+            color: #e6a700;
+        }
+
+        .rating-input input:focus-visible + label {
+            outline: 2px solid #26734b;
+            outline-offset: 3px;
+        }
+
+        .comments-panel h2 { margin-bottom: 18px; }
+
+        .comment-card {
+            margin: 14px 0;
+            padding: 17px;
+            border: 1px solid #e1e9dd;
+            border-radius: 12px;
+            background: #fbfdfb;
+        }
+
+        .comment-card h3 {
+            margin: 5px 0;
+            color: #174b31;
+        }
+
+        .comment-meta {
+            color: #647568;
+            font-size: .9rem;
+        }
+
+        .comment-stars {
+            color: #e6a700;
+            letter-spacing: 2px;
+            font-size: 1.2rem;
+        }
+
+        .comment-description {
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .comment-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .comment-actions button {
+            padding: 8px 12px;
+            font-size: .9rem;
+        }
+
+        .secondary-button {
+            border: 1px solid #26734b;
+            background: white;
+            color: #174b31;
+        }
+
+        .secondary-button:hover {
+            background: #edf6e9;
+            color: #174b31;
+        }
+
+        .delete-button { background: #a83232; }
+
+        .delete-button:hover { background: #812424; }
+
+        .edit-form {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #d5e2d8;
+        }
+
+        .edit-form.is-visible { display: block; }
+
+        .empty-comments {
+            color: #647568;
+            line-height: 1.6;
+        }
+
+        footer {
+            padding: 22px;
+            background: #174b31;
+            color: #e2f1e4;
+            text-align: center;
+        }
+
+        footer p { margin: 0; }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 800px) {
+            .site-header { position: static; }
+
+            .contact-layout { grid-template-columns: 1fr; }
+
+            .form-card,
+            .comments-panel {
+                padding: 22px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'home' %}">
+            <img src="{% static 'img/logo.png' %}" alt="Logo de Villa 360">
+            <span>Villa 360</span>
+        </a>
+
+        <nav class="nav" aria-label="Navegación principal">
+            <a href="{% url 'home' %}">Inicio</a>
+            <a href="{% url 'destinos' %}">Destinos</a>
+            <a href="{% url 'gastronomia' %}">Gastronomía</a>
+            <a href="{% url 'galerias' %}">Galería</a>
+            <a href="{% url 'emprendimientos' %}">Emprendimientos</a>
+            <a href="{% url 'hospedaje' %}">Hospedaje</a>
+            <a href="{% url 'contacto' %}">Contacto</a>
+            <a href="{% url 'preguntas_frecuentes' %}">preguntas_frecuentes</a>
+ 
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">Estamos para ayudarte</span>
+            <h1>Contacto</h1>
+            <p>Comparte tu experiencia y lee los comentarios de otros usuarios.</p>
+        </div>
+    </section>
+
+    <main class="container">
+        <div class="contact-layout">
+            <form class="form-card" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="crear">
+
+                <h2>Deja tu comentario</h2>
+                <p>Completa tus datos y cuéntanos cómo fue tu experiencia.</p>
+
+                <div class="field">
+                    <label>Calificación</label>
+                    <div class="rating-input" aria-label="Calificación de una a cinco estrellas">
+                        <input type="radio" id="estrella-5" name="calificacion" value="5" required>
+                        <label for="estrella-5" title="5 estrellas">★</label>
+
+                        <input type="radio" id="estrella-4" name="calificacion" value="4">
+                        <label for="estrella-4" title="4 estrellas">★</label>
+
+                        <input type="radio" id="estrella-3" name="calificacion" value="3">
+                        <label for="estrella-3" title="3 estrellas">★</label>
+
+                        <input type="radio" id="estrella-2" name="calificacion" value="2">
+                        <label for="estrella-2" title="2 estrellas">★</label>
+
+                        <input type="radio" id="estrella-1" name="calificacion" value="1">
+                        <label for="estrella-1" title="1 estrella">★</label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="nombre">Nombre del usuario</label>
+                    <input
+                        type="text"
+                        id="nombre"
+                        name="nombre"
+                        autocomplete="name"
+                        maxlength="100"
+                        required>
+                </div>
+
+                <div class="field">
+                    <label for="email">Correo del usuario</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autocomplete="email"
+                        required>
+                </div>
+
+                <div class="field">
+                    <label for="descripcion">Descripción del comentario</label>
+                    <textarea
+                        id="descripcion"
+                        name="descripcion"
+                        required></textarea>
+                </div>
+
+                <button type="submit">Enviar comentario</button>
+            </form>
+
+            <section class="comments-panel" aria-labelledby="comments-title">
+                <h2 id="comments-title">Comentarios de usuarios</h2>
+
+                {% for comentario in comentarios %}
+                    <article class="comment-card">
+                        <div
+                            class="comment-stars"
+                            aria-label="{{ comentario.calificacion }} de 5 estrellas">
+                            {% for estrella in "12345" %}
+                                {% if forloop.counter <= comentario.calificacion %}
+                                    ★
+                                {% else %}
+                                    ☆
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <h3>{{ comentario.nombre }}</h3>
+                        <div class="comment-meta">
+                            {{ comentario.creado|date:"d/m/Y H:i" }}
+                        </div>
+
+                        <p class="comment-description">
+                            {{ comentario.descripcion|linebreaksbr }}
+                        </p>
+
+                        {% if comentario.owner_session_key == request.session.session_key %}
+                            <div class="comment-actions">
+                                <button
+                                    type="button"
+                                    class="secondary-button"
+                                    aria-expanded="false"
+                                    onclick="toggleEditForm(
+                                        'editar-{{ comentario.id }}',
+                                        this
+                                    )">
+                                    Editar
+                                </button>
+
+                                <form
+                                    method="post"
+                                    onsubmit="return confirm('¿Eliminar este comentario?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="eliminar">
+                                    <input
+                                        type="hidden"
+                                        name="comentario_id"
+                                        value="{{ comentario.id }}">
+                                    <button type="submit" class="delete-button">
+                                        Eliminar
+                                    </button>
+                                </form>
+                            </div>
+
+                            <form
+                                id="editar-{{ comentario.id }}"
+                                class="edit-form"
+                                method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="accion" value="editar">
+                                <input
+                                    type="hidden"
+                                    name="comentario_id"
+                                    value="{{ comentario.id }}">
+
+                                <div class="field">
+                                    <label for="nombre-{{ comentario.id }}">Nombre</label>
+                                    <input
+                                        type="text"
+                                        id="nombre-{{ comentario.id }}"
+                                        name="nombre"
+                                        value="{{ comentario.nombre }}"
+                                        maxlength="100"
+                                        required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="email-{{ comentario.id }}">Correo</label>
+                                    <input
+                                        type="email"
+                                        id="email-{{ comentario.id }}"
+                                        name="email"
+                                        value="{{ comentario.email }}"
+                                        required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="calificacion-{{ comentario.id }}">
+                                        Calificación (1 a 5)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        id="calificacion-{{ comentario.id }}"
+                                        name="calificacion"
+                                        min="1"
+                                        max="5"
+                                        value="{{ comentario.calificacion }}"
+                                        required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="descripcion-{{ comentario.id }}">
+                                        Comentario
+                                    </label>
+                                    <textarea
+                                        id="descripcion-{{ comentario.id }}"
+                                        name="descripcion"
+                                        required>{{ comentario.descripcion }}</textarea>
+                                </div>
+
+                                <button type="submit">Guardar cambios</button>
+                            </form>
+                        {% endif %}
+                    </article>
+                {% empty %}
+                    <p class="empty-comments">
+                        Todavía no hay comentarios. ¡Sé el primero!
+                    </p>
+                {% endfor %}
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 Villa 360. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        function toggleEditForm(formId, button) {
+            const form = document.getElementById(formId);
+            const isVisible = form.classList.toggle("is-visible");
+            button.setAttribute("aria-expanded", isVisible);
+        }
+    </script>
+</body>
+</html>

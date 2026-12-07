@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14231b">
+    <title>Panel de Administración | VILLA_360</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --forest: #14231b;
+            --forest-light: #20382b;
+            --green: #56775c;
+            --sage: #b6c4a8;
+            --gold: #d3b77b;
+            --cream: #f5f4ee;
+            --white: #fff;
+            --muted: #78827a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--forest);
+            background:
+                radial-gradient(circle at 90% 5%, rgba(211,183,123,.12), transparent 25%),
+                var(--cream);
+            font-family: "DM Sans", sans-serif;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .dashboard {
+            width: min(1200px, 100%);
+            margin: 0 auto;
+            padding: 34px 34px 55px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 65px;
+            animation: fade-down .7s both;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 43px;
+            height: 43px;
+            place-items: center;
+            border: 1px solid rgba(32,56,43,.18);
+            border-radius: 50%;
+            background: rgba(255,255,255,.55);
+            color: #a58950;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 20px;
+            transition: transform .35s ease, box-shadow .35s ease;
+        }
+
+        .brand:hover .brand-mark {
+            transform: rotate(12deg);
+            box-shadow: 0 5px 16px rgba(20,35,27,.12);
+        }
+
+        .brand-name {
+            color: var(--forest);
+            font-family: "Manrope", sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: .15em;
+        }
+
+        .brand-name span {
+            color: #a58950;
+        }
+
+        .admin-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 14px;
+            border: 1px solid rgba(32,56,43,.1);
+            border-radius: 30px;
+            background: rgba(255,255,255,.62);
+            color: #647166;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .04em;
+        }
+
+        .admin-label::before {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #7e9c73;
+            box-shadow: 0 0 0 4px rgba(126,156,115,.14);
+            content: "";
+        }
+
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 38px;
+            padding: clamp(30px, 5vw, 55px);
+            border-radius: 22px;
+            background:
+                radial-gradient(ellipse at 88% 20%, rgba(211,183,123,.2), transparent 28%),
+                linear-gradient(120deg, #193326, #294a37);
+            color: white;
+            box-shadow: 0 18px 42px rgba(20,35,27,.13);
+            animation: rise-in .75s .08s both;
+        }
+
+        .welcome::before,
+        .welcome::after {
+            position: absolute;
+            right: -48px;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 50%;
+            content: "";
+            pointer-events: none;
+        }
+
+        .welcome::before {
+            top: -155px;
+            width: 370px;
+            height: 370px;
+        }
+
+        .welcome::after {
+            top: -105px;
+            right: 2px;
+            width: 270px;
+            height: 270px;
+            border-color: rgba(211,183,123,.18);
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 15px;
+            color: #dfc990;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 27px;
+            height: 1px;
+            background: var(--gold);
+            content: "";
+        }
+
+        .welcome h1 {
+            margin: 0;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: clamp(38px, 5vw, 58px);
+            font-weight: 500;
+            letter-spacing: -.04em;
+            line-height: 1.08;
+        }
+
+        .welcome p {
+            max-width: 530px;
+            margin: 14px 0 0;
+            color: rgba(255,255,255,.75);
+            font-size: 14px;
+            line-height: 1.75;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 0 19px;
+            animation: rise-in .7s .16s both;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            color: var(--forest);
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 25px;
+            font-weight: 500;
+        }
+
+        .section-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .action-card {
+            position: relative;
+            display: flex;
+            min-height: 248px;
+            flex-direction: column;
+            align-items: flex-start;
+            overflow: hidden;
+            padding: 27px;
+            border: 1px solid rgba(32,56,43,.09);
+            border-radius: 17px;
+            background: rgba(255,255,255,.85);
+            box-shadow: 0 10px 28px rgba(31,50,37,.055);
+            text-decoration: none;
+            animation: rise-in .7s both;
+            transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+        }
+
+        .action-card:nth-child(2) {
+            animation-delay: .12s;
+        }
+
+        .action-card::after {
+            position: absolute;
+            right: -45px;
+            bottom: -65px;
+            width: 170px;
+            height: 170px;
+            border: 1px solid rgba(86,119,92,.09);
+            border-radius: 50%;
+            box-shadow: 0 0 0 22px rgba(86,119,92,.025);
+            content: "";
+            transition: transform .45s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(86,119,92,.24);
+            box-shadow: 0 20px 38px rgba(31,50,37,.11);
+        }
+
+        .action-card:hover::after {
+            transform: scale(1.13);
+        }
+
+        .card-icon {
+            display: grid;
+            width: 52px;
+            height: 52px;
+            place-items: center;
+            margin-bottom: 22px;
+            border: 1px solid rgba(86,119,92,.12);
+            border-radius: 15px;
+            background: #eef2e9;
+            color: #355a40;
+            transition: transform .3s ease, background .3s ease;
+        }
+
+        .action-card:hover .card-icon {
+            transform: translateY(-3px) rotate(-4deg);
+            background: #e4ecdf;
+        }
+
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 1.7;
+        }
+
+        .card-title {
+            margin: 0;
+            color: var(--forest);
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 23px;
+            font-weight: 500;
+        }
+
+        .card-description {
+            max-width: 410px;
+            margin: 9px 0 20px;
+            color: #758078;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .card-link {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: auto;
+            color: #315a3e;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .card-link span {
+            display: grid;
+            width: 25px;
+            height: 25px;
+            place-items: center;
+            border: 1px solid rgba(49,90,62,.22);
+            border-radius: 50%;
+            transition: transform .25s ease, background .25s ease, color .25s ease;
+        }
+
+        .action-card:hover .card-link span {
+            transform: translateX(4px);
+            background: var(--forest-light);
+            color: white;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 40px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(32,56,43,.1);
+            color: #929a91;
+            font-size: 10px;
+            letter-spacing: .08em;
+            animation: fade-in .8s .35s both;
+        }
+
+        @keyframes fade-down {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes rise-in {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 700px) {
+            .dashboard {
+                padding: 24px 18px 35px;
+            }
+
+            .topbar {
+                margin-bottom: 36px;
+            }
+
+            .welcome {
+                margin-bottom: 30px;
+                border-radius: 17px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .action-card {
+                min-height: 220px;
+                padding: 23px;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 6px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .dashboard {
+                padding-inline: 14px;
+            }
+
+            .admin-label {
+                padding: 8px 10px;
+                font-size: 10px;
+            }
+
+            .brand-name {
+                font-size: 12px;
+            }
+
+            .brand-mark {
+                width: 38px;
+                height: 38px;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 7px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="dashboard">
+        <header class="topbar">
+            <a class="brand" href="#" aria-label="VILLA_360">
+                <span class="brand-mark" aria-hidden="true">V</span>
+                <span class="brand-name">VILLA<span>_360</span></span>
+            </a>
+
+            <span class="admin-label">Administración</span>
+        </header>
+
+        <section class="welcome" aria-labelledby="welcome-title">
+            <div class="welcome-content">
+                <p class="eyebrow">Villa de Allende · Estado de México</p>
+                <h1 id="welcome-title">¡Bienvenido!</h1>
+                <p>Administra las áreas principales de VILLA_360 y mantén organizada la información de tu comunidad.</p>
+            </div>
+        </section>
+
+        <div class="section-heading">
+            <h2>¿Qué deseas administrar?</h2>
+            <p>Selecciona una sección para continuar.</p>
+        </div>
+
+        <section class="dashboard-grid" aria-label="Opciones de administración">
+            <a href="{% url 'gestion_usuarios' %}" class="action-card">
+                <span class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="10" cy="7" r="4"></circle>
+                        <path d="M20 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </span>
+                <h2 class="card-title">Gestión de Usuarios</h2>
+                <p class="card-description">Consulta y administra las cuentas registradas en la plataforma.</p>
+                <span class="card-link">Ir a Usuarios <span aria-hidden="true">→</span></span>
+            </a>
+
+            <a href="{% url 'gestion_productos' %}" class="action-card">
+                <span class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v6H4z"></path>
+                        <path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5V10h-6z"></path>
+                        <path d="M4 14h6v6H5.5A1.5 1.5 0 0 1 4 18.5z"></path>
+                        <path d="M14 14h6v4.5a1.5 1.5 0 0 1-1.5 1.5H14z"></path>
+                    </svg>
+                </span>
+                <h2 class="card-title">Gestión de Categorías</h2>
+                <p class="card-description">Organiza y administra las categorías de contenido de la plataforma.</p>
+                <span class="card-link">Ir a Categorías <span aria-hidden="true">→</span></span>
+            </a>
+        </section>
+
+        <footer class="footer">
+            <span>VILLA_360 · PANEL DE ADMINISTRACIÓN</span>
+            <span>Villa de Allende, México</span>
+        </footer>
+    </main>
+</body>
+</html>

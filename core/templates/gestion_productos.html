@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101a17">
+    <title>Gestión de Categorías - Villa 360</title>
+
+    <style>
+        :root {
+            --background: #101a17;
+            --surface: rgba(25, 39, 34, 0.94);
+            --surface-light: #20342c;
+            --primary: #d3b77b;
+            --primary-light: #efdbac;
+            --text: #f5f2e9;
+            --muted: #b6c0b7;
+            --border: rgba(211, 183, 123, 0.22);
+            --danger: #e5847c;
+            --success: #a9d1ae;
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(ellipse at 15% 5%, rgba(86, 122, 91, .24), transparent 34rem),
+                radial-gradient(ellipse at 90% 30%, rgba(179, 146, 83, .12), transparent 30rem),
+                var(--background);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .page-shell {
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 24px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text);
+            font-size: .95rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            color: var(--primary-light);
+            background: rgba(211, 183, 123, .09);
+            font-family: Georgia, serif;
+            font-size: 1.15rem;
+        }
+
+        .admin-label {
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
+        .hero {
+            padding: clamp(42px, 8vw, 82px) 0 46px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 15px;
+            color: var(--primary-light);
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 24px;
+            height: 1px;
+            background: var(--primary);
+            content: "";
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            max-width: 700px;
+            margin-bottom: 14px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.5rem, 6vw, 4.7rem);
+            font-weight: 400;
+            letter-spacing: -.045em;
+            line-height: 1.04;
+        }
+
+        h1 span {
+            color: var(--primary-light);
+            font-style: italic;
+        }
+
+        .hero-description {
+            max-width: 590px;
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.75;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, .78fr) minmax(0, 1.55fr);
+            align-items: start;
+            gap: 24px;
+            padding-bottom: 70px;
+        }
+
+        .panel {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
+        }
+
+        .panel-heading {
+            padding: 25px 26px 19px;
+            border-bottom: 1px solid rgba(255, 255, 255, .07);
+        }
+
+        .section-kicker {
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            margin-bottom: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.55rem;
+            font-weight: 400;
+        }
+
+        .panel-body {
+            padding: 24px 26px 27px;
+        }
+
+        .field {
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e5e3d9;
+            font-size: .88rem;
+            font-weight: 600;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 13px;
+            border: 1px solid rgba(255, 255, 255, .13);
+            border-radius: 10px;
+            outline: none;
+            color: var(--text);
+            background-color: rgba(8, 15, 12, .75);
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #829087;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(211, 183, 123, .12);
+        }
+
+        input[type="file"] {
+            padding: 9px;
+            color: var(--muted);
+            font-size: .83rem;
+        }
+
+        select option {
+            color: var(--text);
+            background: #192720;
+        }
+
+        .category-fields {
+            margin: 22px 0;
+            padding: 18px;
+            border: 1px solid rgba(211, 183, 123, .2);
+            border-radius: 12px;
+        }
+
+        .category-fields[hidden] {
+            display: none;
+        }
+
+        .category-fields h3 {
+            margin: 0 0 18px;
+            color: var(--primary-light);
+            font-family: Georgia, "Times New Roman", serif;
+            font-weight: 400;
+        }
+
+        .button {
+            display: inline-flex;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 10px 17px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            color: #182019;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            font: inherit;
+            font-size: .9rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .save-button {
+            width: 100%;
+            margin-top: 3px;
+        }
+
+        .list-panel .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .list-caption {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 15px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, .07);
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--primary-light);
+            background: rgba(211, 183, 123, .06);
+            font-size: .7rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            color: #e4e6df;
+            font-size: .87rem;
+            line-height: 1.5;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .product-name {
+            min-width: 130px;
+            color: var(--text);
+            font-weight: 650;
+        }
+
+        .description {
+            min-width: 190px;
+            max-width: 300px;
+            color: var(--muted);
+        }
+
+        .product-image {
+            width: 68px;
+            height: 54px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .no-image {
+            color: #8f9b91;
+            font-size: .8rem;
+            white-space: nowrap;
+        }
+
+        .category-pill {
+            display: inline-block;
+            padding: 6px 10px;
+            border: 1px solid rgba(169, 209, 174, .2);
+            border-radius: 999px;
+            color: var(--success);
+            background: rgba(169, 209, 174, .08);
+            font-size: .77rem;
+            white-space: nowrap;
+        }
+
+        .actions {
+            min-width: 155px;
+            white-space: nowrap;
+        }
+
+        .action-link,
+        .delete-button {
+            display: inline-flex;
+            min-height: 34px;
+            align-items: center;
+            justify-content: center;
+            margin: 3px;
+            padding: 7px 10px;
+            border: 1px solid rgba(211, 183, 123, .3);
+            border-radius: 8px;
+            color: var(--primary-light);
+            background: rgba(211, 183, 123, .07);
+            font: inherit;
+            font-size: .77rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .delete-button {
+            border-color: rgba(229, 132, 124, .27);
+            color: #efa19a;
+            background: rgba(229, 132, 124, .07);
+        }
+
+        .form-eliminar {
+            display: inline;
+            margin: 0;
+            padding: 0;
+        }
+
+        .empty-state {
+            padding: 38px 20px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        footer {
+            padding: 22px 0 28px;
+            border-top: 1px solid rgba(255, 255, 255, .08);
+            color: #89978d;
+            font-size: .82rem;
+            text-align: center;
+        }
+
+        footer p {
+            margin: 0;
+        }
+
+        @media (max-width: 850px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .page-shell {
+                width: min(100% - 24px, 1180px);
+            }
+
+            .topbar {
+                padding: 17px 0;
+            }
+
+            .panel-heading,
+            .panel-body {
+                padding-right: 19px;
+                padding-left: 19px;
+            }
+
+            th,
+            td {
+                padding: 12px 11px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="#" aria-label="Villa 360, panel de administración">
+                <span class="brand-mark" aria-hidden="true">V</span>
+                <span>Villa 360</span>
+            </a>
+            <span class="admin-label">Panel de administración</span>
+        </header>
+
+        <main>
+            <section class="hero" aria-labelledby="page-title">
+                <p class="eyebrow">Espacios que inspiran</p>
+                <h1 id="page-title">Gestión de <span>Categorías</span></h1>
+                <p class="hero-description">
+                    Administra los lugares y productos que hacen única la experiencia Villa 360.
+                    Mantén tu catálogo organizado y actualizado.
+                </p>
+            </section>
+
+            <div class="content-grid">
+                <section class="panel form-panel" aria-labelledby="form-title">
+                    <div class="panel-heading">
+                        <p class="section-kicker">Nuevo registro</p>
+                        <h2 id="form-title">Agregar registro</h2>
+                    </div>
+
+                    <div class="panel-body">
+                        <form
+                            class="product-form"
+                            method="POST"
+                            enctype="multipart/form-data"
+                        >
+                            {% csrf_token %}
+
+                            <div class="field">
+                                <label for="nombre">Nombre</label>
+                                <input
+                                    type="text"
+                                    id="nombre"
+                                    name="nombre"
+                                    placeholder="Ej. Mirador de la montaña"
+                                    required
+                                >
+                            </div>
+
+                            <div class="field">
+                                <label for="descripcion">Descripción</label>
+                                <textarea
+                                    id="descripcion"
+                                    name="descripcion"
+                                    rows="4"
+                                    placeholder="Describe el lugar o producto..."
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <div class="field">
+                                <label for="categoria">Categoría</label>
+                                <select id="categoria" name="categoria" required>
+                                    <option value="">Selecciona una categoría</option>
+                                    <option value="turismo">Destinos turísticos</option>
+                                    <option value="hospedaje">Hospedaje</option>
+                                    <option value="gastronomia">Gastronomía</option>
+                                    <option value="emprendimiento">Emprendimientos</option>
+                                    <option value="artesania">Artesanía</option>
+                                    <option value="galeria">Galería</option>
+                                </select>
+                            </div>
+
+                            <div class="field" id="campo-direccion" hidden>
+                                <label for="direccion">Ubicación</label>
+                                <input
+                                    type="text"
+                                    id="direccion"
+                                    name="direccion"
+                                    placeholder="Ej. San José, Villa de Allende"
+                                >
+                            </div>
+
+                            <div class="category-fields" id="campos-emprendimiento" hidden>
+                                <h3>Datos del emprendimiento</h3>
+
+                                <div class="field">
+                                    <label for="artesana">Artesana o artesano</label>
+                                    <input
+                                        type="text"
+                                        id="artesana"
+                                        name="artesana"
+                                        placeholder="Nombre de la persona"
+                                    >
+                                </div>
+
+                                <div class="field">
+                                    <label for="experiencia">Experiencia</label>
+                                    <input
+                                        type="text"
+                                        id="experiencia"
+                                        name="experiencia"
+                                        placeholder="Ej. 10 años de experiencia"
+                                    >
+                                </div>
+
+                                <div class="field">
+                                    <label for="elaboracion">Elaboración</label>
+                                    <textarea
+                                        id="elaboracion"
+                                        name="elaboracion"
+                                        placeholder="Describe cómo se elabora..."
+                                    ></textarea>
+                                </div>
+                            </div>
+
+                            <div class="category-fields" id="campos-hospedaje" hidden>
+                                <h3>Datos del hospedaje</h3>
+
+                                <div class="field">
+                                    <label for="tarifa_aproximada">Tarifa aproximada</label>
+                                    <input
+                                        type="text"
+                                        id="tarifa_aproximada"
+                                        name="tarifa_aproximada"
+                                        placeholder="Ej. Desde $850 MXN por noche"
+                                    >
+                                </div>
+
+                                <div class="field">
+                                    <label for="habitaciones">Habitaciones</label>
+                                    <input
+                                        type="text"
+                                        id="habitaciones"
+                                        name="habitaciones"
+                                        placeholder="Cantidad y tipo de habitaciones"
+                                    >
+                                </div>
+
+                                <div class="field">
+                                    <label for="servicios">Servicios</label>
+                                    <textarea
+                                        id="servicios"
+                                        name="servicios"
+                                        placeholder="Ej. Wi-Fi, estacionamiento..."
+                                    ></textarea>
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label for="imagen">Imagen</label>
+                                <input
+                                    type="file"
+                                    id="imagen"
+                                    name="imagen"
+                                    accept="image/*"
+                                >
+                            </div>
+
+                            <button class="button save-button" type="submit">
+                                <span aria-hidden="true">＋</span>
+                                Guardar producto
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="panel list-panel" aria-labelledby="list-title">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">Tu catálogo</p>
+                            <h2 id="list-title">Registros actuales</h2>
+                            <p class="list-caption">
+                                Lugares y productos disponibles en Villa 360.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Nombre</th>
+                                    <th scope="col">Descripción</th>
+                                    <th scope="col">Imagen</th>
+                                    <th scope="col">Categoría</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for producto in productos %}
+                                    <tr>
+                                        <td class="product-name">
+                                            {{ producto.nombre }}
+                                        </td>
+
+                                        <td class="description">
+                                            {{ producto.descripcion }}
+                                        </td>
+
+                                        <td>
+                                            {% if producto.imagen %}
+                                                <img
+                                                    class="product-image"
+                                                    src="{{ producto.imagen.url }}"
+                                                    alt="{{ producto.nombre }}"
+                                                >
+                                            {% else %}
+                                                <span class="no-image">Sin imagen</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            <span class="category-pill">
+                                                {{ producto.get_categoria_display|default:producto.categoria }}
+                                            </span>
+                                        </td>
+
+                                        <td class="actions">
+                                            <a
+                                                href="{% url 'editar_producto' producto.id %}"
+                                                class="action-link"
+                                            >
+                                                Editar
+                                            </a>
+
+                                            <form
+                                                class="form-eliminar"
+                                                method="POST"
+                                                action="{% url 'eliminar_producto' producto.id %}"
+                                            >
+                                                {% csrf_token %}
+                                                <button
+                                                    class="delete-button"
+                                                    type="submit"
+                                                    onclick="return confirm('¿Seguro que quieres eliminar este producto?')"
+                                                >
+                                                    Eliminar
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="empty-state">
+                                            <strong>Aún no hay registros</strong><br>
+                                            Agrega tu primer producto usando el formulario.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2026 Villa 360 · Panel de Administración</p>
+        </footer>
+    </div>
+
+    <script>
+        const categoria = document.getElementById("categoria");
+        const campoDireccion = document.getElementById("campo-direccion");
+        const camposEmprendimiento =
+            document.getElementById("campos-emprendimiento");
+        const camposHospedaje =
+            document.getElementById("campos-hospedaje");
+
+        function actualizarCampos() {
+            const valor = categoria.value;
+
+            campoDireccion.hidden = ![
+                "turismo",
+                "hospedaje",
+                "emprendimiento",
+                "artesania"
+            ].includes(valor);
+
+            camposEmprendimiento.hidden =
+                valor !== "emprendimiento" && valor !== "artesania";
+
+            camposHospedaje.hidden = valor !== "hospedaje";
+        }
+
+        categoria.addEventListener("change", actualizarCampos);
+        actualizarCampos();
+    </script>
+</body>
+</html>
+

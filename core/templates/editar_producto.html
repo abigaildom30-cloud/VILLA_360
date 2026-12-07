@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar producto - Villa 360</title>
+
+    <style>
+        :root {
+            --background: #101a17;
+            --surface: rgba(25, 39, 34, .96);
+            --primary: #d3b77b;
+            --primary-light: #efdbac;
+            --text: #f5f2e9;
+            --muted: #b6c0b7;
+            --border: rgba(211, 183, 123, .22);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 32px 16px;
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(ellipse at 15% 5%, rgba(86, 122, 91, .24), transparent 34rem),
+                radial-gradient(ellipse at 90% 30%, rgba(179, 146, 83, .12), transparent 30rem),
+                var(--background);
+        }
+
+        main {
+            width: min(680px, 100%);
+            margin: 0 auto;
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--surface);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: var(--primary-light);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2rem, 6vw, 2.7rem);
+            font-weight: 400;
+        }
+
+        .category {
+            margin: 0 0 26px;
+            color: var(--muted);
+        }
+
+        .field,
+        #campos-emprendimiento,
+        #campos-hospedaje {
+            margin-bottom: 19px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e5e3d9;
+            font-size: .9rem;
+            font-weight: 600;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 13px;
+            border: 1px solid rgba(255, 255, 255, .13);
+            border-radius: 10px;
+            outline: none;
+            color: var(--text);
+            background: rgba(8, 15, 12, .75);
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #829087;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(211, 183, 123, .12);
+        }
+
+        select option {
+            color: var(--text);
+            background: #192720;
+        }
+
+        input[type="file"] {
+            padding: 9px;
+            color: var(--muted);
+        }
+
+        .current-image {
+            display: block;
+            width: 180px;
+            max-height: 140px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            object-fit: cover;
+        }
+
+        .help {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: .83rem;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 26px;
+        }
+
+        .button {
+            display: inline-flex;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 17px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font: inherit;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .save-button {
+            color: #182019;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        }
+
+        .cancel-button {
+            border-color: var(--border);
+            color: var(--primary-light);
+            background: rgba(211, 183, 123, .07);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px 10px;
+            }
+
+            main {
+                padding: 22px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Editar producto</h1>
+
+        <p class="category">
+            Categoría:
+            {{ producto.get_categoria_display|default:producto.categoria }}
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="field">
+                <label for="nombre">Título</label>
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    value="{{ producto.nombre }}"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="descripcion">Descripción</label>
+                <textarea
+                    id="descripcion"
+                    name="descripcion"
+                    required
+                >{{ producto.descripcion }}</textarea>
+            </div>
+
+            <div class="field">
+                <label for="categoria">Categoría</label>
+                <select id="categoria" name="categoria" required>
+                    <option value="turismo" {% if producto.categoria == "turismo" %}selected{% endif %}>
+                        Destinos turísticos
+                    </option>
+                    <option value="hospedaje" {% if producto.categoria == "hospedaje" %}selected{% endif %}>
+                        Hospedaje
+                    </option>
+                    <option value="gastronomia" {% if producto.categoria == "gastronomia" %}selected{% endif %}>
+                        Gastronomía
+                    </option>
+                    <option value="emprendimiento" {% if producto.categoria == "emprendimiento" %}selected{% endif %}>
+                        Emprendimientos
+                    </option>
+                    <option value="artesania" {% if producto.categoria == "artesania" %}selected{% endif %}>
+                        Artesanía
+                    </option>
+                    <option value="galeria" {% if producto.categoria == "galeria" %}selected{% endif %}>
+                        Galería
+                    </option>
+                </select>
+            </div>
+
+            <div class="field" id="campo-imagen" hidden>
+                <label for="imagen">Imagen</label>
+
+                {% if producto.imagen %}
+                    <img
+                        class="current-image"
+                        src="{{ producto.imagen.url }}"
+                        alt="Imagen actual de {{ producto.nombre }}"
+                    >
+                {% endif %}
+
+                <input
+                    type="file"
+                    id="imagen"
+                    name="imagen"
+                    accept="image/*"
+                >
+                <p class="help">Si no seleccionas otra imagen, se conservará la actual.</p>
+            </div>
+
+            <div class="field" id="campo-ubicacion" hidden>
+                <label for="direccion">Ubicación — enlace de Google Maps</label>
+                <input
+                    type="url"
+                    id="direccion"
+                    name="direccion"
+                    value="{{ producto.direccion|default:'' }}"
+                    placeholder="https://maps.google.com/..."
+                >
+            </div>
+
+            <div class="field" id="campo-lugar" hidden>
+                <label for="lugar">Lugar de la galería</label>
+                <input
+                    type="text"
+                    id="lugar"
+                    name="lugar"
+                    value="{{ producto.direccion|default:'' }}"
+                    placeholder="Ej. Cascada, plaza principal..."
+                >
+            </div>
+
+            <div id="campos-emprendimiento" hidden>
+                <div class="field">
+                    <label for="artesana">Artesano o artesana</label>
+                    <input
+                        type="text"
+                        id="artesana"
+                        name="artesana"
+                        value="{{ producto.artesana|default:'' }}"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="experiencia">Experiencia</label>
+                    <textarea
+                        id="experiencia"
+                        name="experiencia"
+                    >{{ producto.experiencia|default:'' }}</textarea>
+                </div>
+
+                <div class="field">
+                    <label for="elaboracion">Elaboración</label>
+                    <textarea
+                        id="elaboracion"
+                        name="elaboracion"
+                    >{{ producto.elaboracion|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div id="campos-hospedaje" hidden>
+                <div class="field">
+                    <label for="tarifa_aproximada">Tarifa aproximada</label>
+                    <input
+                        type="text"
+                        id="tarifa_aproximada"
+                        name="tarifa_aproximada"
+                        value="{{ producto.tarifa_aproximada|default:'' }}"
+                        placeholder="Ej. Desde $850 MXN por noche"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="habitaciones">Habitaciones</label>
+                    <textarea
+                        id="habitaciones"
+                        name="habitaciones"
+                    >{{ producto.habitaciones|default:'' }}</textarea>
+                </div>
+
+                <div class="field">
+                    <label for="servicios">Servicios</label>
+                    <textarea
+                        id="servicios"
+                        name="servicios"
+                    >{{ producto.servicios|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="button save-button" type="submit">
+                    Guardar cambios
+                </button>
+
+                <a
+                    class="button cancel-button"
+                    href="{% url 'gestion_productos' %}"
+                >
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        const categoria = document.getElementById("categoria");
+
+        function actualizarCampos() {
+            const valor = categoria.value;
+
+            document.getElementById("campo-imagen").hidden =
+                !["turismo", "gastronomia", "galeria"].includes(valor);
+
+            document.getElementById("campo-ubicacion").hidden =
+                !["turismo", "emprendimiento", "artesania", "hospedaje"].includes(valor);
+
+            document.getElementById("campo-lugar").hidden =
+                valor !== "galeria";
+
+            document.getElementById("campos-emprendimiento").hidden =
+                !["emprendimiento", "artesania"].includes(valor);
+
+            document.getElementById("campos-hospedaje").hidden =
+                valor !== "hospedaje";
+        }
+
+        categoria.addEventListener("change", actualizarCampos);
+        actualizarCampos();
+    </script>
+</body>
+</html>

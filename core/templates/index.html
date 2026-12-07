@@ -1,0 +1,562 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Descubre los destinos, sabores, cultura y emprendimientos de Villa 360.">
+    <title>Villa 360 | Descubre nuestros destinos</title>
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --verde-oscuro: #174b31;
+            --verde: #26734b;
+            --verde-claro: #dff2d1;
+            --fondo: #f3f8ed;
+            --texto: #243c2d;
+            --blanco: #fff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            color: var(--texto);
+            background: var(--fondo);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .barra-superior {
+            position: sticky;
+            z-index: 10;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 12px clamp(18px, 5vw, 70px);
+            background: rgba(243, 248, 237, 0.94);
+            border-bottom: 1px solid rgba(23, 75, 49, 0.12);
+            backdrop-filter: blur(12px);
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--verde-oscuro);
+            text-decoration: none;
+        }
+
+        .marca img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .marca-texto {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        .menu {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+
+        .menu a {
+            padding: 9px 12px;
+            border-radius: 999px;
+            color: var(--verde-oscuro);
+            font-size: 0.9rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+        }
+
+        .menu a:hover,
+        .menu a:focus-visible {
+            transform: translateY(-2px);
+            background: var(--verde-claro);
+            color: var(--verde);
+        }
+
+        .hero {
+            position: relative;
+            display: grid;
+            min-height: 480px;
+            place-items: center;
+            overflow: hidden;
+            padding: 70px 20px;
+            color: var(--blanco);
+            text-align: center;
+            background:
+                linear-gradient(115deg, rgba(15, 57, 36, 0.9), rgba(38, 115, 75, 0.68)),
+                url("{% static 'img/charca.jpeg' %}") center 48% / cover;
+        }
+
+        .hero::after {
+            position: absolute;
+            right: -100px;
+            bottom: -180px;
+            width: 420px;
+            height: 420px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            content: "";
+            animation: flotar 8s ease-in-out infinite;
+        }
+
+        .hero-contenido {
+            position: relative;
+            z-index: 1;
+            width: min(760px, 100%);
+            animation: aparecer 0.9s ease-out both;
+        }
+
+        .hero-etiqueta {
+            display: inline-block;
+            margin-bottom: 15px;
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            font-size: 0.83rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.7rem, 8vw, 5.5rem);
+            line-height: 1.05;
+        }
+
+        .hero p {
+            max-width: 610px;
+            margin: 20px auto 28px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            line-height: 1.7;
+        }
+
+        .boton-hero {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 999px;
+            background: #d8f0b5;
+            color: var(--verde-oscuro);
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .boton-hero:hover {
+            transform: translateY(-3px);
+            background: var(--blanco);
+        }
+
+        .seccion {
+            width: min(1180px, 92%);
+            margin: 0 auto;
+            padding: 70px 0;
+        }
+
+        .seccion-titulo {
+            max-width: 700px;
+            margin: 0 auto 34px;
+            text-align: center;
+        }
+
+        .seccion-titulo span {
+            color: var(--verde);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+        }
+
+        .seccion-titulo h2 {
+            margin: 9px 0;
+            color: var(--verde-oscuro);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+        }
+
+        .seccion-titulo p {
+            margin: 0;
+            color: #647568;
+            line-height: 1.7;
+        }
+
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .tarjeta {
+            overflow: hidden;
+            border: 1px solid rgba(23, 75, 49, 0.1);
+            border-radius: 20px;
+            background: var(--blanco);
+            box-shadow: 0 10px 28px rgba(31, 65, 40, 0.08);
+            animation: subir 0.7s ease both;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .tarjeta:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .tarjeta:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .tarjeta:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .tarjeta:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        .tarjeta:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 18px 38px rgba(31, 65, 40, 0.16);
+        }
+
+        .tarjeta-imagen {
+            position: relative;
+            overflow: hidden;
+            height: 230px;
+            background: var(--verde-claro);
+        }
+
+        .tarjeta-imagen img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.55s ease;
+        }
+
+        .tarjeta:hover .tarjeta-imagen img {
+            transform: scale(1.07);
+        }
+
+        .tarjeta-contenido {
+            padding: 21px;
+        }
+
+        .tarjeta-contenido h3 {
+            margin: 0 0 9px;
+            color: var(--verde-oscuro);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.35rem;
+        }
+
+        .tarjeta-contenido p {
+            min-height: 52px;
+            margin: 0;
+            color: #647568;
+            line-height: 1.65;
+        }
+
+        .enlace-tarjeta {
+            display: inline-block;
+            margin-top: 15px;
+            color: var(--verde);
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .enlace-tarjeta:hover {
+            text-decoration: underline;
+        }
+
+        .llamada {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 30px;
+            border: 1px solid rgba(23, 75, 49, 0.12);
+            border-radius: 22px;
+            background: var(--verde-claro);
+        }
+
+        .llamada h2 {
+            margin: 0 0 8px;
+            color: var(--verde-oscuro);
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        .llamada p {
+            margin: 0;
+            color: #536b59;
+            line-height: 1.6;
+        }
+
+        .llamada a {
+            flex-shrink: 0;
+            padding: 12px 18px;
+            border-radius: 999px;
+            background: var(--verde);
+            color: var(--blanco);
+            font-weight: 750;
+            text-decoration: none;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .llamada a:hover {
+            transform: translateY(-2px);
+            background: var(--verde-oscuro);
+        }
+
+        footer {
+            padding: 25px 18px;
+            background: var(--verde-oscuro);
+            color: #e2f1e4;
+            text-align: center;
+        }
+
+        footer p {
+            margin: 0;
+        }
+
+        @keyframes aparecer {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes subir {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes flotar {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-18px);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .barra-superior {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .menu {
+                justify-content: flex-start;
+            }
+
+            .tarjetas {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .barra-superior {
+                position: static;
+            }
+
+            .menu {
+                gap: 3px;
+            }
+
+            .menu a {
+                padding: 8px 9px;
+                font-size: 0.83rem;
+            }
+
+            .hero {
+                min-height: 420px;
+            }
+
+            .seccion {
+                padding: 50px 0;
+            }
+
+            .tarjetas {
+                grid-template-columns: 1fr;
+            }
+
+            .tarjeta-imagen {
+                height: 220px;
+            }
+
+            .llamada {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="barra-superior">
+        <a class="marca" href="{% url 'home' %}">
+            <img src="{% static 'img/logo.png' %}" alt="Logo de Villa 360">
+            <span class="marca-texto">Villa 360</span>
+        </a>
+
+        <nav class="menu" aria-label="Navegación principal">
+            <a href="{% url 'home' %}">Inicio</a>
+            <a href="{% url 'destinos' %}">Destinos</a>
+            <a href="{% url 'gastronomia' %}">Gastronomía</a>
+            <a href="{% url 'galerias' %}">Galería</a>
+            <a href="{% url 'emprendimientos' %}">Emprendimientos</a>
+            <a href="{% url 'hospedaje' %}">Hospedaje</a>
+            <a href="{% url 'contacto' %}">Contacto</a>
+            <a href="{% url 'admin_login' %}">Admin</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-contenido">
+                <span class="hero-etiqueta">Naturaleza y cultura</span>
+                <h1>Descubre Villa 360</h1>
+                <p>
+                    Explora paisajes, tradiciones y experiencias locales.
+                    Encuentra tu próximo lugar favorito en Villa de Allende.
+                </p>
+                <a class="boton-hero" href="#experiencias">Explorar experiencias</a>
+            </div>
+        </section>
+
+        <section class="seccion" id="experiencias">
+            <div class="seccion-titulo">
+                <span>Experiencias locales</span>
+                <h2>Un lugar para descubrir</h2>
+                <p>
+                    Naturaleza, sabores, cultura y proyectos locales te esperan.
+                    Elige una categoría y comienza a explorar.
+                </p>
+            </div>
+
+            <div class="tarjetas">
+                <article class="tarjeta">
+                    <div class="tarjeta-imagen">
+                        <img src="{% static 'img/charca.jpeg' %}" alt="Paisaje de La Charca">
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <h3>Destinos turísticos</h3>
+                        <p>Descubre rincones naturales y lugares para disfrutar al aire libre.</p>
+                        <a class="enlace-tarjeta" href="{% url 'destinos' %}">Explorar destinos →</a>
+                    </div>
+                </article>
+
+                <article class="tarjeta">
+                    <div class="tarjeta-imagen">
+                        <img src="{% static 'img/tamales.jpeg' %}" alt="Platillos de la gastronomía local">
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <h3>Gastronomía</h3>
+                        <p>Conoce los sabores y platillos tradicionales de la región.</p>
+                        <a class="enlace-tarjeta" href="{% url 'gastronomia' %}">Ver gastronomía →</a>
+                    </div>
+                </article>
+
+                <article class="tarjeta">
+                    <div class="tarjeta-imagen">
+                        <img src="{% static 'img/Los-Mazahuas.jpg' %}" alt="Cultura y tradiciones locales">
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <h3>Cultura</h3>
+                        <p>Acércate a la historia, las costumbres y las tradiciones locales.</p>
+                        <a class="enlace-tarjeta" href="{% url 'galerias' %}">Ver galería →</a>
+                    </div>
+                </article>
+
+                <article class="tarjeta">
+                    <div class="tarjeta-imagen">
+                        <img src="{% static 'img/AR4.png' %}" alt="Emprendimiento local">
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <h3>Emprendimientos</h3>
+                        <p>Apoya a quienes crean productos y servicios en la comunidad.</p>
+                        <a class="enlace-tarjeta" href="{% url 'emprendimientos' %}">Conocer emprendimientos →</a>
+                    </div>
+                </article>
+
+                <article class="tarjeta">
+                    <div class="tarjeta-imagen">
+                        <img src="{% static 'img/monte.jpeg' %}" alt="Paisaje natural de Villa 360">
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <h3>Naturaleza</h3>
+                        <p>Disfruta de paisajes, aire libre y espacios para desconectarte.</p>
+                        <a class="enlace-tarjeta" href="{% url 'destinos' %}">Descubrir lugares →</a>
+                    </div>
+                </article>
+
+                <article class="tarjeta">
+                    <div class="tarjeta-imagen">
+                        <img src="{% static 'img/laguna.jpeg' %}" alt="Hospedaje y paisajes de la región">
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <h3>Hospedaje</h3>
+                        <p>Encuentra opciones para descansar y prolongar tu visita.</p>
+                        <a class="enlace-tarjeta" href="{% url 'hospedaje' %}">Ver hospedajes →</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="seccion">
+            <div class="llamada">
+                <div>
+                    <h2>¿Listo para conocer la región?</h2>
+                    <p>Encuentra información y empieza a planear tu próxima visita.</p>
+                </div>
+                <a href="{% url 'contacto' %}">Contáctanos</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Villa 360. Todos los derechos reservados.</p>
+    </footer>
+
+</body>
+</html>

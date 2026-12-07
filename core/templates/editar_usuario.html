@@ -1,0 +1,437 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f8f3">
+    <title>Editar usuario | Villa 360</title>
+
+    <style>
+        :root {
+            --background: #f7f8f3;
+            --surface: #ffffff;
+            --surface-soft: #f1f5ee;
+            --green: #355b45;
+            --green-dark: #274635;
+            --gold: #bd9652;
+            --gold-light: #f5eddd;
+            --text: #26342b;
+            --muted: #748078;
+            --border: #e3e9e1;
+            --danger: #b95d55;
+            --shadow: 0 16px 45px rgba(48, 71, 54, 0.09);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(ellipse at 10% 5%, rgba(196, 216, 190, .38), transparent 34rem),
+                radial-gradient(ellipse at 95% 25%, rgba(240, 224, 192, .42), transparent 30rem),
+                var(--background);
+        }
+
+        .page-shell {
+            width: min(900px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 22px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--green-dark);
+            font-size: .95rem;
+            font-weight: 750;
+            letter-spacing: .08em;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border: 1px solid rgba(189, 150, 82, .35);
+            border-radius: 14px;
+            color: var(--green);
+            background: linear-gradient(145deg, #fff, var(--gold-light));
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(48, 71, 54, .08);
+        }
+
+        .admin-label {
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
+        .hero {
+            padding: clamp(42px, 7vw, 70px) 0 32px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 15px;
+            color: var(--green);
+            font-size: .74rem;
+            font-weight: 750;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 25px;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--gold);
+            content: "";
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            color: var(--green-dark);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.4rem, 6vw, 4rem);
+            font-weight: 400;
+            letter-spacing: -.04em;
+        }
+
+        .hero-description {
+            max-width: 600px;
+            margin-bottom: 0;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .panel {
+            overflow: hidden;
+            margin-bottom: 50px;
+            border: 1px solid rgba(221, 229, 218, .95);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .96);
+            box-shadow: var(--shadow);
+        }
+
+        .panel-heading {
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, #fff, #fbfcf8);
+        }
+
+        .section-kicker {
+            margin-bottom: 8px;
+            color: var(--gold);
+            font-size: .7rem;
+            font-weight: 750;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            margin-bottom: 0;
+            color: var(--green-dark);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.55rem;
+            font-weight: 400;
+        }
+
+        .panel-caption {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .form-content {
+            padding: 28px;
+        }
+
+        .form-error {
+            margin-bottom: 20px;
+            padding: 12px 14px;
+            border: 1px solid #e8c1bd;
+            border-radius: 9px;
+            background: #fff5f3;
+            color: #963f38;
+            font-size: .9rem;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--green-dark);
+            font-size: .85rem;
+            font-weight: 700;
+        }
+
+        .field input {
+            width: 100%;
+            min-height: 46px;
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            color: var(--text);
+            background: #fff;
+            font: inherit;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .field input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(53, 91, 69, .12);
+        }
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        .button {
+            display: inline-flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font: inherit;
+            font-size: .88rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background .2s, color .2s, transform .2s;
+        }
+
+        .button:hover {
+            transform: translateY(-1px);
+        }
+
+        .button-primary {
+            color: #fff;
+            background: var(--green);
+        }
+
+        .button-primary:hover {
+            background: var(--green-dark);
+        }
+
+        .button-secondary {
+            border-color: var(--border);
+            color: var(--green-dark);
+            background: var(--surface-soft);
+        }
+
+        .button-secondary:hover {
+            background: #e6eee2;
+        }
+
+        .button-danger {
+            border-color: rgba(185, 93, 85, .25);
+            color: var(--danger);
+            background: #fff7f5;
+        }
+
+        .button-danger:hover {
+            color: #fff;
+            background: var(--danger);
+        }
+
+        .delete-form {
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .delete-form p {
+            margin-bottom: 12px;
+            color: var(--muted);
+            font-size: .88rem;
+            line-height: 1.6;
+        }
+
+        footer {
+            padding: 22px 0 28px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: .82rem;
+            text-align: center;
+        }
+
+        footer p {
+            margin: 0;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid rgba(189, 150, 82, .65);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 600px) {
+            .page-shell {
+                width: min(100% - 24px, 900px);
+            }
+
+            .topbar {
+                padding: 17px 0;
+            }
+
+            .admin-label {
+                font-size: .75rem;
+                text-align: right;
+            }
+
+            .panel-heading,
+            .form-content {
+                padding: 20px;
+            }
+
+            .form-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .form-actions .button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="{% url 'gestion_usuarios' %}">
+                <span class="brand-mark" aria-hidden="true">V</span>
+                <span>Villa 360</span>
+            </a>
+
+            <span class="admin-label">Panel de administración</span>
+        </header>
+
+        <main>
+            <section class="hero" aria-labelledby="page-title">
+                <p class="eyebrow">Administración de cuentas</p>
+                <h1 id="page-title">Editar usuario</h1>
+                <p class="hero-description">
+                    Actualiza el nombre de usuario o el correo electrónico
+                    de esta cuenta.
+                </p>
+            </section>
+
+            <section class="panel" aria-labelledby="edit-title">
+                <div class="panel-heading">
+                    <p class="section-kicker">Cuenta de usuario</p>
+                    <h2 id="edit-title">{{ usuario.username }}</h2>
+                    <p class="panel-caption">
+                        Modifica los datos y guarda los cambios.
+                    </p>
+                </div>
+
+                <div class="form-content">
+                    {% if error %}
+                        <p class="form-error" role="alert">{{ error }}</p>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="field">
+                            <label for="username">Nombre de usuario</label>
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                value="{{ usuario.username }}"
+                                maxlength="150"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="email">Correo electrónico</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value="{{ usuario.email }}"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="button button-primary" type="submit">
+                                Guardar cambios
+                            </button>
+
+                            <a
+                                class="button button-secondary"
+                                href="{% url 'gestion_usuarios' %}"
+                            >
+                                Cancelar
+                            </a>
+                        </div>
+                    </form>
+
+                    <form
+                        class="delete-form"
+                        method="POST"
+                        action="{% url 'eliminar_usuario' usuario.id %}"
+                        onsubmit="return confirm('¿Seguro que quieres eliminar esta cuenta? Esta acción no se puede deshacer.');"
+                    >
+                        {% csrf_token %}
+
+                        <p>
+                            Eliminar la cuenta también eliminará sus calificaciones
+                            asociadas.
+                        </p>
+
+                        <button class="button button-danger" type="submit">
+                            Eliminar usuario
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>© 2026 Villa 360 · Panel de Administración</p>
+        </footer>
+    </div>
+</body>
+</html>

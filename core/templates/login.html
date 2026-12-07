@@ -1,0 +1,786 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101b17">
+    <title>VILLA_360 | Iniciar sesión</title>
+
+
+    <style>
+        :root {
+            --ink: #17241e;
+            --forest: #203c2e;
+            --forest-dark: #14271e;
+            --sage: #91a889;
+            --gold: #c9ab71;
+            --paper: #f7f6f1;
+            --muted: #818a82;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            margin: 0;
+            color: var(--ink);
+            background: var(--paper);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        .page {
+            display: grid;
+            grid-template-columns: minmax(0, 1.08fr) minmax(420px, .92fr);
+            min-height: 100vh;
+            min-height: 100svh;
+        }
+
+        /* Carrusel */
+        .visual-panel {
+            position: relative;
+            min-height: 680px;
+            overflow: hidden;
+            isolation: isolate;
+            background: #263a30;
+            color: white;
+        }
+
+        .slides,
+        .slide,
+        .image-overlay {
+            position: absolute;
+            inset: 0;
+        }
+
+        .slide {
+            z-index: 0;
+            opacity: 0;
+            transform: scale(1.09);
+            background-position: center;
+            background-size: cover;
+            transition: opacity 1.2s ease, transform 7s ease;
+        }
+
+        .slide.is-active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Imágenes de paisaje cargadas directamente desde Unsplash */
+                .slide:nth-child(1) {
+            background-image: url("{% static 'img/C4.png' %}");
+        }
+
+        .slide:nth-child(2) {
+            background-image: url("{% static 'img/santuario.jpeg' %}");
+        }
+
+        .slide:nth-child(3) {
+            background-image: url("{% static 'img/SA10.png' %}");
+        }
+
+        .image-overlay {
+            z-index: 1;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(10, 23, 17, .36) 0%, transparent 33%, rgba(10, 23, 17, .82) 100%),
+                linear-gradient(90deg, rgba(10, 23, 17, .27), transparent 78%);
+        }
+
+        .topbar {
+            position: absolute;
+            z-index: 2;
+            top: 34px;
+            right: 46px;
+            left: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: fade-down .8s both;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            position: relative;
+            display: grid;
+            width: 43px;
+            height: 43px;
+            place-items: center;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,.55);
+            border-radius: 50%;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            transition: transform .4s ease, background .4s ease;
+        }
+
+        .brand:hover .brand-mark {
+            transform: rotate(12deg);
+            background: rgba(255,255,255,.12);
+        }
+
+        .brand-name {
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: .16em;
+        }
+
+        .brand-name span {
+            color: #e3c88e;
+        }
+
+        .location-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 13px;
+            border: 1px solid rgba(255,255,255,.3);
+            border-radius: 30px;
+            background: rgba(255,255,255,.09);
+            color: rgba(255,255,255,.9);
+            font-size: 11px;
+            letter-spacing: .04em;
+            backdrop-filter: blur(12px);
+        }
+
+        .location-pill::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #d7bc83;
+            box-shadow: 0 0 12px #d7bc83;
+            content: "";
+        }
+
+        .photo-content {
+            position: absolute;
+            z-index: 2;
+            right: 9%;
+            bottom: 108px;
+            left: 9%;
+            max-width: 650px;
+            animation: rise-in .9s .15s both;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin: 0 0 18px;
+            color: #e4d2a7;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 31px;
+            height: 1px;
+            background: var(--gold);
+            content: "";
+        }
+
+        .photo-content h1 {
+            max-width: 590px;
+            margin: 0;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(44px, 5.2vw, 76px);
+            font-weight: 500;
+            letter-spacing: -.045em;
+            line-height: 1.02;
+            text-wrap: balance;
+        }
+
+        .photo-content p:last-child {
+            max-width: 430px;
+            margin: 20px 0 0;
+            color: rgba(255,255,255,.82);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .carousel-controls {
+            position: absolute;
+            z-index: 3;
+            right: 9%;
+            bottom: 42px;
+            left: 9%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .carousel-dots {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .carousel-dot {
+            width: 7px;
+            height: 7px;
+            padding: 0;
+            border: 0;
+            border-radius: 20px;
+            background: rgba(255,255,255,.5);
+            cursor: pointer;
+            transition: width .35s ease, background .35s ease;
+        }
+
+        .carousel-dot.is-active {
+            width: 32px;
+            background: var(--gold);
+        }
+
+        .carousel-arrows {
+            display: flex;
+            gap: 9px;
+        }
+
+        .carousel-arrow {
+            display: grid;
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border: 1px solid rgba(255,255,255,.48);
+            border-radius: 50%;
+            background: rgba(255,255,255,.08);
+            color: white;
+            font-size: 21px;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: transform .25s ease, background .25s ease;
+        }
+
+        .carousel-arrow:hover {
+            transform: translateY(-3px);
+            background: rgba(255,255,255,.22);
+        }
+
+        /* Formulario */
+        .form-panel {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            padding: 60px clamp(35px, 7vw, 105px);
+            background:
+                radial-gradient(ellipse at 100% 0%, rgba(201,171,113,.14), transparent 36%),
+                radial-gradient(ellipse at 0% 100%, rgba(145,168,137,.12), transparent 34%),
+                var(--paper);
+        }
+
+        .form-panel::after {
+            position: absolute;
+            right: -100px;
+            bottom: -130px;
+            width: 280px;
+            height: 280px;
+            border: 1px solid rgba(32,60,46,.07);
+            border-radius: 50%;
+            box-shadow: 0 0 0 28px rgba(32,60,46,.025), 0 0 0 58px rgba(32,60,46,.02);
+            content: "";
+            pointer-events: none;
+        }
+
+        .form-inner {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 410px;
+            margin: auto;
+            animation: form-appear .9s .1s both;
+        }
+
+        .mini-brand {
+            display: none;
+            margin-bottom: 36px;
+            color: var(--forest);
+            font-family: 'Manrope', sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .16em;
+        }
+
+        .mini-brand span {
+            color: #a8864b;
+        }
+
+        .welcome-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            color: #758477;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .welcome-tag span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #8ea77d;
+            box-shadow: 0 0 0 5px rgba(142,167,125,.14);
+            animation: pulse 2s infinite;
+        }
+
+        .form-inner h2 {
+            margin: 0;
+            color: var(--ink);
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(39px, 4vw, 53px);
+            font-weight: 500;
+            letter-spacing: -.045em;
+            line-height: 1.08;
+        }
+
+        .intro {
+            margin: 15px 0 36px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .field {
+            margin-bottom: 21px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 9px;
+            color: #34493e;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            height: 55px;
+            padding: 0 16px;
+            border: 1px solid #e0e3db;
+            border-radius: 9px;
+            outline: none;
+            background: rgba(255,255,255,.72);
+            color: var(--ink);
+            font-size: 13px;
+            transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease, background .25s ease;
+        }
+
+        .input-wrap input::placeholder {
+            color: #a5aaa4;
+        }
+
+        .input-wrap input:focus {
+            transform: translateY(-1px);
+            border-color: #8ca183;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(140,161,131,.14);
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 13px;
+            padding: 6px;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #6f7d72;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .submit-button {
+            position: relative;
+            display: flex;
+            width: 100%;
+            min-height: 55px;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 9px;
+            overflow: hidden;
+            border: 0;
+            border-radius: 9px;
+            background: linear-gradient(110deg, #193527, #284c38);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .submit-button::before {
+            position: absolute;
+            inset: 0;
+            transform: translateX(-120%);
+            background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.2), transparent 80%);
+            content: "";
+            transition: transform .7s ease;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(20,39,30,.2);
+        }
+
+        .submit-button:hover::before {
+            transform: translateX(120%);
+        }
+
+        .submit-button span {
+            position: relative;
+        }
+
+        .button-arrow {
+            display: inline-block;
+            transition: transform .25s ease;
+        }
+
+        .submit-button:hover .button-arrow {
+            transform: translateX(4px);
+        }
+
+        .register {
+            margin: 25px 0 0;
+            color: #828b83;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .register a {
+            color: #315a43;
+            font-weight: 700;
+            text-decoration: none;
+            transition: color .2s ease;
+        }
+
+        .register a:hover {
+            color: #a17d40;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .form-footer {
+            margin-top: 46px;
+            color: #a3a9a0;
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: .1em;
+        }
+
+        @keyframes fade-down {
+            from { opacity: 0; transform: translateY(-12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes rise-in {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes form-appear {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 5px rgba(142,167,125,.14); }
+            50% { box-shadow: 0 0 0 8px rgba(142,167,125,.07); }
+        }
+
+        @media (max-width: 900px) {
+            .page {
+                grid-template-columns: minmax(0, 1fr) minmax(350px, .95fr);
+            }
+
+            .topbar {
+                right: 28px;
+                left: 28px;
+            }
+
+            .location-pill {
+                display: none;
+            }
+
+            .photo-content,
+            .carousel-controls {
+                right: 7%;
+                left: 7%;
+            }
+
+            .form-panel {
+                padding: 45px 32px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .page {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .visual-panel {
+                min-height: 345px;
+                height: 43vh;
+                max-height: 460px;
+            }
+
+            .topbar {
+                top: 21px;
+                right: 22px;
+                left: 22px;
+            }
+
+            .brand-mark {
+                width: 38px;
+                height: 38px;
+            }
+
+            .photo-content {
+                right: 24px;
+                bottom: 66px;
+                left: 24px;
+            }
+
+            .photo-content h1 {
+                font-size: clamp(40px, 10vw, 56px);
+            }
+
+            .photo-content p:last-child {
+                margin-top: 12px;
+                font-size: 12px;
+            }
+
+            .carousel-controls {
+                right: 24px;
+                bottom: 17px;
+                left: 24px;
+            }
+
+            .form-panel {
+                flex: 1;
+                min-height: 530px;
+                padding: 38px 25px 28px;
+            }
+
+            .mini-brand {
+                display: block;
+            }
+
+            .form-inner h2 {
+                font-size: 42px;
+            }
+
+            .intro {
+                margin-bottom: 27px;
+            }
+
+            .form-footer {
+                margin-top: 30px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <section class="visual-panel" aria-label="Paisajes y naturaleza">
+            <div class="topbar">
+                <a class="brand" href="#" aria-label="VILLA_360">
+                    <span class="brand-mark" aria-hidden="true">V</span>
+                    <span class="brand-name">VILLA<span>_360</span></span>
+                </a>
+                <span class="location-pill">Villa de Allende · Estado de México</span>
+            </div>
+
+            <div class="slides" aria-live="polite">
+                <div class="slide is-active" role="img" aria-label="Paisaje de montañas y naturaleza"></div>
+                <div class="slide" role="img" aria-label="Lago rodeado de montañas"></div>
+                <div class="slide" role="img" aria-label="Paisaje natural al atardecer"></div>
+            </div>
+            <div class="image-overlay"></div>
+
+            <div class="photo-content">
+                <p class="eyebrow">Descubre · Conecta · Comparte</p>
+                <h1>Tu comunidad,<br>en una nueva perspectiva.</h1>
+                <p>Un espacio para conectar con Villa de Allende y todo lo que hace especial a nuestro hogar.</p>
+            </div>
+
+            <div class="carousel-controls">
+                <div class="carousel-dots" aria-label="Seleccionar imagen">
+                    <button class="carousel-dot is-active" type="button" aria-label="Mostrar imagen 1" aria-current="true"></button>
+                    <button class="carousel-dot" type="button" aria-label="Mostrar imagen 2" aria-current="false"></button>
+                    <button class="carousel-dot" type="button" aria-label="Mostrar imagen 3" aria-current="false"></button>
+                </div>
+
+                <div class="carousel-arrows">
+                    <button class="carousel-arrow" id="previous-slide" type="button" aria-label="Imagen anterior">‹</button>
+                    <button class="carousel-arrow" id="next-slide" type="button" aria-label="Imagen siguiente">›</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-panel" aria-labelledby="login-title">
+            <div class="form-inner">
+                <div class="mini-brand">VILLA<span>_360</span></div>
+
+                <div class="welcome-tag"><span></span> Qué gusto tenerte aquí</div>
+                <h2 id="login-title">Bienvenido<br>de vuelta.</h2>
+                <p class="intro">Inicia sesión para continuar conectado con tu comunidad.</p>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="field">
+                        <label for="username">Usuario</label>
+                        <div class="input-wrap">
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Escribe tu usuario"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Contraseña</label>
+                        <div class="input-wrap">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Escribe tu contraseña"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button
+                                class="password-toggle"
+                                id="toggle-password"
+                                type="button"
+                                aria-label="Mostrar contraseña"
+                            >Mostrar</button>
+                        </div>
+                    </div>
+
+                    <button class="submit-button" type="submit">
+                        <span>Iniciar sesión</span>
+                        <span class="button-arrow" aria-hidden="true">→</span>
+                    </button>
+                </form>
+
+                <p class="register">
+                    ¿Aún no tienes cuenta?
+                    <a href="{% url 'registro' %}">Crear cuenta</a>
+                </p>
+
+                <div class="form-footer">VILLA_360 · UN LUGAR QUE NOS UNE</div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (() => {
+            const slides = [...document.querySelectorAll('.slide')];
+            const dots = [...document.querySelectorAll('.carousel-dot')];
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let current = 0;
+            let timer;
+
+            function showSlide(index) {
+                current = (index + slides.length) % slides.length;
+
+                slides.forEach((slide, i) => {
+                    slide.classList.toggle('is-active', i === current);
+                });
+
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('is-active', i === current);
+                    dot.setAttribute('aria-current', i === current ? 'true' : 'false');
+                });
+            }
+
+            function restartTimer() {
+                window.clearInterval(timer);
+
+                if (!reducedMotion) {
+                    timer = window.setInterval(() => showSlide(current + 1), 5000);
+                }
+            }
+
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    showSlide(index);
+                    restartTimer();
+                });
+            });
+
+            document.getElementById('previous-slide').addEventListener('click', () => {
+                showSlide(current - 1);
+                restartTimer();
+            });
+
+            document.getElementById('next-slide').addEventListener('click', () => {
+                showSlide(current + 1);
+                restartTimer();
+            });
+
+            const password = document.getElementById('password');
+            const togglePassword = document.getElementById('toggle-password');
+
+            togglePassword.addEventListener('click', () => {
+                const show = password.type === 'password';
+                password.type = show ? 'text' : 'password';
+                togglePassword.textContent = show ? 'Ocultar' : 'Mostrar';
+                togglePassword.setAttribute(
+                    'aria-label',
+                    show ? 'Ocultar contraseña' : 'Mostrar contraseña'
+                );
+            });
+
+            restartTimer();
+        })();
+    </script>
+</body>
+</html>
