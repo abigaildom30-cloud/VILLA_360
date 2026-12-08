@@ -26,7 +26,7 @@
         .site-header {
             position: sticky;
             top: 0;
-            z-index: 5;
+            z-index: 20;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -159,6 +159,114 @@
             line-height: 1.7;
         }
 
+        .search-panel {
+            max-width: 720px;
+            margin: 0 auto 30px;
+        }
+
+        .search-panel label {
+            display: block;
+            margin-bottom: 8px;
+            color: #174b31;
+            font-weight: 750;
+        }
+
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #cbdcc8;
+            border-radius: 12px;
+            color: #243c2d;
+            background: #fff;
+            font: inherit;
+        }
+
+        .search-input:focus {
+            border-color: #26734b;
+            outline: 3px solid #26734b40;
+        }
+
+        .search-suggestions {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: 0;
+            z-index: 10;
+            overflow: auto;
+            max-height: 430px;
+            border: 1px solid #dce8d9;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 12px 25px rgba(31, 65, 40, .12);
+        }
+
+        .search-suggestions[hidden] {
+            display: none;
+        }
+
+        .search-suggestion {
+            display: grid;
+            grid-template-columns: 76px 1fr;
+            gap: 13px;
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            border-bottom: 1px solid #e8eee5;
+            background: #fff;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .search-suggestion:last-child {
+            border-bottom: 0;
+        }
+
+        .search-suggestion:hover,
+        .search-suggestion:focus {
+            background: #eaf4e5;
+            outline: none;
+        }
+
+        .suggestion-image,
+        .suggestion-placeholder {
+            width: 76px;
+            height: 76px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .suggestion-placeholder {
+            display: grid;
+            place-items: center;
+            background: #eaf4e5;
+            color: #647568;
+            font-size: .72rem;
+            text-align: center;
+        }
+
+        .suggestion-name {
+            display: block;
+            color: #174b31;
+            font-weight: 800;
+        }
+
+        .suggestion-description,
+        .suggestion-category {
+            display: block;
+            margin-top: 3px;
+            color: #647568;
+            font-size: .85rem;
+        }
+
+        .search-status {
+            min-height: 1.5em;
+            color: #647568;
+        }
+
         .food-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -173,6 +281,10 @@
             box-shadow: 0 10px 28px rgba(31, 65, 40, .09);
             animation: subir .65s ease both;
             transition: transform .25s, box-shadow .25s;
+        }
+
+        .food-card[hidden] {
+            display: none;
         }
 
         .food-card:hover {
@@ -226,7 +338,6 @@
             font-weight: 750;
         }
 
-        /* CALIFICACIÓN */
         .calificacion {
             position: relative;
             overflow: hidden;
@@ -310,6 +421,12 @@
         .corazon-voto:focus-visible {
             color: #ff1744;
             transform: scale(1.2);
+        }
+
+        .corazon-voto:focus-visible {
+            outline: 2px solid #6e2635;
+            outline-offset: 3px;
+            border-radius: 4px;
         }
 
         .corazon-voto.seleccionado {
@@ -433,6 +550,16 @@
             .corazon-voto {
                 font-size: 30px;
             }
+
+            .search-suggestion {
+                grid-template-columns: 62px 1fr;
+            }
+
+            .suggestion-image,
+            .suggestion-placeholder {
+                width: 62px;
+                height: 62px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -453,7 +580,6 @@
 </head>
 
 <body>
-    <!-- Token CSRF necesario para guardar votos en Django -->
     <form id="csrf-form" hidden>
         {% csrf_token %}
     </form>
@@ -495,8 +621,33 @@
             </p>
         </header>
 
+        <div class="search-panel">
+            <label for="food-search">Buscar platillos</label>
+
+            <div class="search-wrap">
+                <input
+                    id="food-search"
+                    class="search-input"
+                    type="search"
+                    placeholder="Busca por platillo, categoría o descripción..."
+                    autocomplete="off"
+                    aria-controls="food-suggestions"
+                    aria-expanded="false"
+                >
+
+                <div
+                    id="food-suggestions"
+                    class="search-suggestions"
+                    role="listbox"
+                    aria-label="Platillos encontrados"
+                    hidden
+                ></div>
+            </div>
+
+            <p id="food-search-status" class="search-status" aria-live="polite"></p>
+        </div>
+
         <section class="food-grid" aria-label="Platillos y productos gastronómicos">
-            <!-- BARBACOA -->
             <article class="food-card">
                 <div class="food-image">
                     <img
@@ -518,7 +669,6 @@
                 </div>
             </article>
 
-            <!-- TRUCHA -->
             <article class="food-card">
                 <div class="food-image">
                     <img
@@ -540,7 +690,6 @@
                 </div>
             </article>
 
-            <!-- MOLE -->
             <article class="food-card">
                 <div class="food-image">
                     <img
@@ -562,7 +711,6 @@
                 </div>
             </article>
 
-            <!-- TAMALES -->
             <article class="food-card">
                 <div class="food-image">
                     <img
@@ -584,7 +732,6 @@
                 </div>
             </article>
 
-            <!-- HONGOS -->
             <article class="food-card">
                 <div class="food-image">
                     <img
@@ -606,7 +753,6 @@
                 </div>
             </article>
 
-            <!-- PRODUCTOS GASTRONÓMICOS DINÁMICOS -->
             {% for producto in productos %}
                 {% if producto.categoria == "gastronomia" %}
                     <article class="food-card">
@@ -640,6 +786,187 @@
     </footer>
 
     <script>
+        const foodSearchInput = document.getElementById("food-search");
+        const foodSuggestionsBox =
+            document.getElementById("food-suggestions");
+        const foodSearchStatus =
+            document.getElementById("food-search-status");
+        const foodCards =
+            [...document.querySelectorAll(".food-grid .food-card")];
+
+        function normalizeFoodText(value) {
+            return value
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .trim();
+        }
+
+        function getFoodCardData(card) {
+            const image = card.querySelector(".food-image img");
+
+            return {
+                name:
+                    card.querySelector(".food-content h3")
+                        ?.textContent.trim() || "",
+                description:
+                    card.querySelector(".food-content > p")
+                        ?.textContent.trim() || "",
+                category:
+                    card.querySelector(".tag")
+                        ?.textContent.trim() || "",
+                imageUrl: image?.getAttribute("src") || "",
+                imageAlt: image?.getAttribute("alt") || "Imagen del platillo"
+            };
+        }
+
+        function makeFoodSuggestion(card) {
+            const data = getFoodCardData(card);
+            const option = document.createElement("button");
+
+            option.type = "button";
+            option.className = "search-suggestion";
+            option.setAttribute("role", "option");
+
+            if (data.imageUrl) {
+                const image = document.createElement("img");
+                image.className = "suggestion-image";
+                image.src = data.imageUrl;
+                image.alt = data.imageAlt;
+                option.appendChild(image);
+            } else {
+                const placeholder =
+                    document.createElement("span");
+
+                placeholder.className = "suggestion-placeholder";
+                placeholder.textContent = "Sin imagen";
+                option.appendChild(placeholder);
+            }
+
+            const content = document.createElement("span");
+
+            const name = document.createElement("span");
+            name.className = "suggestion-name";
+            name.textContent = data.name;
+
+            const description =
+                document.createElement("span");
+            description.className =
+                "suggestion-description";
+            description.textContent = data.description;
+
+            const category =
+                document.createElement("span");
+            category.className = "suggestion-category";
+            category.textContent =
+                `Categoría: ${data.category}`;
+
+            content.append(name, description, category);
+            option.appendChild(content);
+
+            option.addEventListener("click", () => {
+                foodSearchInput.value = data.name;
+                updateFoodResults();
+
+                foodSuggestionsBox.hidden = true;
+                foodSearchInput.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+                card.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            });
+
+            return option;
+        }
+
+        function updateFoodResults() {
+            const query =
+                normalizeFoodText(foodSearchInput.value);
+            const matches = [];
+
+            foodCards.forEach(card => {
+                const data = getFoodCardData(card);
+                const searchableText = normalizeFoodText(
+                    `${data.name} ${data.description} ${data.category}`
+                );
+                const isMatch =
+                    !query || searchableText.includes(query);
+
+                card.hidden = !isMatch;
+
+                if (isMatch) {
+                    matches.push(card);
+                }
+            });
+
+            foodSuggestionsBox.replaceChildren();
+
+            if (query && matches.length > 0) {
+                matches.slice(0, 6).forEach(card => {
+                    foodSuggestionsBox.appendChild(
+                        makeFoodSuggestion(card)
+                    );
+                });
+
+                foodSuggestionsBox.hidden = false;
+                foodSearchInput.setAttribute(
+                    "aria-expanded",
+                    "true"
+                );
+            } else {
+                foodSuggestionsBox.hidden = true;
+                foodSearchInput.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+            }
+
+            if (!query) {
+                foodSearchStatus.textContent =
+                    `Se muestran ${foodCards.length} platillos.`;
+            } else if (matches.length === 0) {
+                foodSearchStatus.textContent =
+                    "No se encontraron platillos. Prueba con otra palabra.";
+            } else {
+                foodSearchStatus.textContent =
+                    `Se encontraron ${matches.length} platillos.`;
+            }
+        }
+
+        foodSearchInput.addEventListener(
+            "input",
+            updateFoodResults
+        );
+
+        foodSearchInput.addEventListener(
+            "keydown",
+            event => {
+                if (event.key === "Escape") {
+                    foodSuggestionsBox.hidden = true;
+                    foodSearchInput.setAttribute(
+                        "aria-expanded",
+                        "false"
+                    );
+                }
+            }
+        );
+
+        document.addEventListener("click", event => {
+            if (!event.target.closest(".search-wrap")) {
+                foodSuggestionsBox.hidden = true;
+                foodSearchInput.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+            }
+        });
+
+        updateFoodResults();
+
         const csrfInput = document.querySelector(
             '#csrf-form [name="csrfmiddlewaretoken"]'
         );
@@ -715,10 +1042,14 @@
             const autenticado =
                 contenedor.dataset.authenticated === "true";
 
-            const mensaje = contenedor.querySelector(".mensaje-calificacion");
-            const votoUsuario = contenedor.querySelector(".voto-usuario");
-            const botones = contenedor.querySelectorAll(".corazon-voto");
-            const lluvia = contenedor.querySelector(".lluvia-corazones");
+            const mensaje =
+                contenedor.querySelector(".mensaje-calificacion");
+            const votoUsuario =
+                contenedor.querySelector(".voto-usuario");
+            const botones =
+                contenedor.querySelectorAll(".corazon-voto");
+            const lluvia =
+                contenedor.querySelector(".lluvia-corazones");
 
             async function cargarCalificacion() {
                 const parametros = new URLSearchParams({
@@ -734,7 +1065,8 @@
 
                     if (!respuesta.ok) {
                         throw new Error(
-                            datos.error || "No se pudo cargar la calificación."
+                            datos.error ||
+                            "No se pudo cargar la calificación."
                         );
                     }
 

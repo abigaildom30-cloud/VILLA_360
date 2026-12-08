@@ -146,6 +146,115 @@
             line-height: 1.75;
         }
 
+        /* BÚSQUEDA */
+        .search-panel {
+            max-width: 720px;
+            margin: 0 auto 30px;
+        }
+
+        .search-panel label {
+            display: block;
+            margin-bottom: 8px;
+            color: #173f2b;
+            font-weight: 750;
+        }
+
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #cbdcc8;
+            border-radius: 12px;
+            color: #26372d;
+            background: #fff;
+            font: inherit;
+        }
+
+        .search-input:focus {
+            border-color: #376748;
+            outline: 3px solid rgba(55, 103, 72, .25);
+        }
+
+        .search-suggestions {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: 0;
+            z-index: 20;
+            overflow: auto;
+            max-height: 430px;
+            border: 1px solid #dce8d9;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 12px 25px rgba(31, 65, 40, .12);
+        }
+
+        .search-suggestions[hidden] {
+            display: none;
+        }
+
+        .search-suggestion {
+            display: grid;
+            grid-template-columns: 76px 1fr;
+            gap: 13px;
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            border-bottom: 1px solid #e8eee5;
+            background: #fff;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .search-suggestion:last-child {
+            border-bottom: 0;
+        }
+
+        .search-suggestion:hover,
+        .search-suggestion:focus {
+            background: #edf4e8;
+            outline: none;
+        }
+
+        .suggestion-image,
+        .suggestion-placeholder {
+            width: 76px;
+            height: 76px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .suggestion-placeholder {
+            display: grid;
+            place-items: center;
+            background: #edf4e8;
+            color: #68766b;
+            font-size: .72rem;
+            text-align: center;
+        }
+
+        .suggestion-name {
+            display: block;
+            color: #173f2b;
+            font-weight: 800;
+        }
+
+        .suggestion-description,
+        .suggestion-details {
+            display: block;
+            margin-top: 3px;
+            color: #68766b;
+            font-size: .85rem;
+        }
+
+        .search-status {
+            min-height: 1.5em;
+            color: #68766b;
+        }
+
         .alojamientos {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -161,6 +270,10 @@
             background: #fff;
             box-shadow: 0 12px 30px rgba(32, 58, 39, .08);
             transition: transform .3s ease, box-shadow .3s ease;
+        }
+
+        .alojamiento[hidden] {
+            display: none;
         }
 
         .alojamiento:hover {
@@ -490,6 +603,16 @@
             .corazon-voto {
                 font-size: 32px;
             }
+
+            .search-suggestion {
+                grid-template-columns: 62px 1fr;
+            }
+
+            .suggestion-image,
+            .suggestion-placeholder {
+                width: 62px;
+                height: 62px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -526,6 +649,8 @@
             <a href="{% url 'emprendimientos' %}">Emprendimientos</a>
             <a href="{% url 'hospedaje' %}">Hospedaje</a>
             <a href="{% url 'contacto' %}">Contacto</a>
+            <a href="{% url 'preguntas_frecuentes' %}">Preguntas frecuentes</a>
+
         </nav>
     </header>
 
@@ -551,7 +676,37 @@
             </p>
         </header>
 
-        <section class="alojamientos" aria-label="Opciones de hospedaje">
+        <div class="search-panel">
+            <label for="hospedaje-search">Buscar hospedaje</label>
+
+            <div class="search-wrap">
+                <input
+                    id="hospedaje-search"
+                    class="search-input"
+                    type="search"
+                    placeholder="Busca por hospedaje, servicios, tarifa o ubicación..."
+                    autocomplete="off"
+                    aria-controls="hospedaje-suggestions"
+                    aria-expanded="false"
+                >
+
+                <div
+                    id="hospedaje-suggestions"
+                    class="search-suggestions"
+                    role="listbox"
+                    aria-label="Hospedajes encontrados"
+                    hidden
+                ></div>
+            </div>
+
+            <p
+                id="hospedaje-search-status"
+                class="search-status"
+                aria-live="polite"
+            ></p>
+        </div>
+
+        <section class="alojamientos" id="alojamientos-grid" aria-label="Opciones de hospedaje">
             <!-- CABAÑAS ARRIAGA -->
             <article class="alojamiento">
                 <div class="alojamiento-imagen">
@@ -907,8 +1062,208 @@
         <p>©️ 2026 Villa 360. Todos los derechos reservados.</p>
     </footer>
 
-    <!-- JAVASCRIPT DE CALIFICACIONES -->
+    <!-- JAVASCRIPT DE BÚSQUEDA Y CALIFICACIONES -->
     <script>
+        /* BÚSQUEDA DE HOSPEDAJES */
+        const searchInput =
+            document.getElementById("hospedaje-search");
+        const suggestionsBox =
+            document.getElementById("hospedaje-suggestions");
+        const searchStatus =
+            document.getElementById("hospedaje-search-status");
+        const alojamientos = [
+            ...document.querySelectorAll(
+                "#alojamientos-grid .alojamiento"
+            )
+        ];
+
+        function normalizeText(value) {
+            return value
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .trim();
+        }
+
+        function getAlojamientoData(card) {
+            const image = card.querySelector(
+                ".alojamiento-imagen img"
+            );
+
+            return {
+                name:
+                    card.querySelector(
+                        ".alojamiento-contenido h3"
+                    )?.textContent.trim() || "",
+                category:
+                    card.querySelector(".etiqueta-card")
+                        ?.textContent.trim() || "",
+                description:
+                    card.querySelector(
+                        ".alojamiento-contenido > p"
+                    )?.textContent.trim() || "",
+                details:
+                    card.querySelector(".datos-alojamiento")
+                        ?.textContent.replace(/\s+/g, " ")
+                        .trim() || "",
+                imageUrl:
+                    image?.getAttribute("src") || "",
+                imageAlt:
+                    image?.getAttribute("alt") ||
+                    "Imagen del hospedaje"
+            };
+        }
+
+        function makeSuggestion(card) {
+            const data = getAlojamientoData(card);
+            const option =
+                document.createElement("button");
+
+            option.type = "button";
+            option.className = "search-suggestion";
+            option.setAttribute("role", "option");
+
+            if (data.imageUrl) {
+                const image =
+                    document.createElement("img");
+
+                image.className = "suggestion-image";
+                image.src = data.imageUrl;
+                image.alt = data.imageAlt;
+                option.appendChild(image);
+            } else {
+                const placeholder =
+                    document.createElement("span");
+
+                placeholder.className =
+                    "suggestion-placeholder";
+                placeholder.textContent = "Sin imagen";
+                option.appendChild(placeholder);
+            }
+
+            const content =
+                document.createElement("span");
+
+            const name =
+                document.createElement("span");
+            name.className = "suggestion-name";
+            name.textContent = data.name;
+
+            const description =
+                document.createElement("span");
+            description.className =
+                "suggestion-description";
+            description.textContent = data.description;
+
+            const details =
+                document.createElement("span");
+            details.className = "suggestion-details";
+            details.textContent =
+                [data.category, data.details]
+                    .filter(Boolean)
+                    .join(" · ");
+
+            content.append(name, description, details);
+            option.appendChild(content);
+
+            option.addEventListener("click", () => {
+                searchInput.value = data.name;
+                updateResults();
+
+                suggestionsBox.hidden = true;
+                searchInput.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+                card.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            });
+
+            return option;
+        }
+
+        function updateResults() {
+            const query = normalizeText(searchInput.value);
+            const matches = [];
+
+            alojamientos.forEach(card => {
+                const data = getAlojamientoData(card);
+                const searchableText = normalizeText(
+                    `${data.name} ${data.category} ` +
+                    `${data.description} ${data.details}`
+                );
+                const isMatch =
+                    !query || searchableText.includes(query);
+
+                card.hidden = !isMatch;
+
+                if (isMatch) {
+                    matches.push(card);
+                }
+            });
+
+            suggestionsBox.replaceChildren();
+
+            if (query && matches.length > 0) {
+                matches.slice(0, 6).forEach(card => {
+                    suggestionsBox.appendChild(
+                        makeSuggestion(card)
+                    );
+                });
+
+                suggestionsBox.hidden = false;
+                searchInput.setAttribute(
+                    "aria-expanded",
+                    "true"
+                );
+            } else {
+                suggestionsBox.hidden = true;
+                searchInput.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+            }
+
+            if (!query) {
+                searchStatus.textContent =
+                    `Se muestran ${alojamientos.length} opciones de hospedaje.`;
+            } else if (matches.length === 0) {
+                searchStatus.textContent =
+                    "No se encontraron hospedajes. Prueba con otra palabra.";
+            } else {
+                searchStatus.textContent =
+                    `Se encontraron ${matches.length} opciones de hospedaje.`;
+            }
+        }
+
+        searchInput.addEventListener("input", updateResults);
+
+        searchInput.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                suggestionsBox.hidden = true;
+                searchInput.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+            }
+        });
+
+        document.addEventListener("click", event => {
+            if (!event.target.closest(".search-wrap")) {
+                suggestionsBox.hidden = true;
+                searchInput.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+            }
+        });
+
+        updateResults();
+
+        /* JAVASCRIPT DE CALIFICACIONES */
         const csrfToken = document.querySelector(
             '#csrf-form [name="csrfmiddlewaretoken"]'
         ).value;
@@ -953,7 +1308,8 @@
 
         function crearCorazones(contenedor) {
             for (let i = 0; i < 22; i++) {
-                const corazon = document.createElement("span");
+                const corazon =
+                    document.createElement("span");
                 corazon.classList.add("corazon-volando");
                 corazon.textContent = "♥";
 
@@ -988,9 +1344,12 @@
             const mensaje = contenedor.querySelector(
                 ".mensaje-calificacion"
             );
-            const votoUsuario = contenedor.querySelector(".voto-usuario");
-            const lluvia = contenedor.querySelector(".lluvia-corazones");
-            const botones = contenedor.querySelectorAll(".corazon-voto");
+            const votoUsuario =
+                contenedor.querySelector(".voto-usuario");
+            const lluvia =
+                contenedor.querySelector(".lluvia-corazones");
+            const botones =
+                contenedor.querySelectorAll(".corazon-voto");
 
             async function cargarCalificacion() {
                 const parametros = new URLSearchParams({
@@ -1003,7 +1362,9 @@
                     );
 
                     if (!respuesta.ok) {
-                        throw new Error("No se pudo cargar la calificación.");
+                        throw new Error(
+                            "No se pudo cargar la calificación."
+                        );
                     }
 
                     const datos = await respuesta.json();
@@ -1046,7 +1407,8 @@
 
             botones.forEach(boton => {
                 boton.addEventListener("click", async function () {
-                    const rating = Number(this.dataset.rating);
+                    const rating =
+                        Number(this.dataset.rating);
 
                     botones.forEach(elemento => {
                         elemento.disabled = true;
@@ -1074,10 +1436,17 @@
                             );
                         }
 
-                        mostrarEstadisticas(contenedor, datos.stats);
-                        pintarVotoUsuario(contenedor, rating);
+                        mostrarEstadisticas(
+                            contenedor,
+                            datos.stats
+                        );
+                        pintarVotoUsuario(
+                            contenedor,
+                            rating
+                        );
 
-                        mensaje.textContent = "¡Gracias por tu calificación! ❤️";
+                        mensaje.textContent =
+                            "¡Gracias por tu calificación! ❤️";
                         votoUsuario.textContent =
                             `Tu voto guardado: ${rating} ` +
                             `${rating === 1 ? "corazón" : "corazones"}`;
