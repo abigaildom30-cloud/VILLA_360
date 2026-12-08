@@ -7,18 +7,18 @@
     <title>Gestión de Categorías - Villa 360</title>
 
     <style>
-        :root {
-            --background: #101a17;
-            --surface: rgba(25, 39, 34, 0.94);
-            --surface-light: #20342c;
-            --primary: #d3b77b;
-            --primary-light: #efdbac;
-            --text: #f5f2e9;
-            --muted: #b6c0b7;
-            --border: rgba(211, 183, 123, 0.22);
-            --danger: #e5847c;
-            --success: #a9d1ae;
-            --shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+               :root {
+            --background: #ffffff;
+            --surface: #ffffff;
+            --surface-light: #f3f6f2;
+            --primary: #355b45;
+            --primary-light: #26734b;
+            --text: #26342b;
+            --muted: #748078;
+            --border: #dde6dc;
+            --danger: #b95d55;
+            --success: #355b45;
+            --shadow: 0 16px 45px rgba(48, 71, 54, 0.09);
         }
 
         * {
@@ -34,10 +34,7 @@
             margin: 0;
             color: var(--text);
             font-family: "Segoe UI", Arial, sans-serif;
-            background:
-                radial-gradient(ellipse at 15% 5%, rgba(86, 122, 91, .24), transparent 34rem),
-                radial-gradient(ellipse at 90% 30%, rgba(179, 146, 83, .12), transparent 30rem),
-                var(--background);
+            background: var(--background);
         }
 
         a {
@@ -55,7 +52,7 @@
             justify-content: space-between;
             gap: 20px;
             padding: 24px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            border-bottom: 1px solid var(--border);
         }
 
         .brand {
@@ -77,8 +74,8 @@
             place-items: center;
             border: 1px solid var(--border);
             border-radius: 13px;
-            color: var(--primary-light);
-            background: rgba(211, 183, 123, .09);
+            color: var(--primary);
+            background: #edf4e8;
             font-family: Georgia, serif;
             font-size: 1.15rem;
         }
@@ -97,7 +94,7 @@
             align-items: center;
             gap: 9px;
             margin: 0 0 15px;
-            color: var(--primary-light);
+            color: var(--primary);
             font-size: .75rem;
             font-weight: 700;
             letter-spacing: .2em;
@@ -120,6 +117,7 @@
         h1 {
             max-width: 700px;
             margin-bottom: 14px;
+            color: #174b31;
             font-family: Georgia, "Times New Roman", serif;
             font-size: clamp(2.5rem, 6vw, 4.7rem);
             font-weight: 400;
@@ -128,7 +126,7 @@
         }
 
         h1 span {
-            color: var(--primary-light);
+            color: var(--primary);
             font-style: italic;
         }
 
@@ -154,12 +152,12 @@
             border-radius: 20px;
             background: var(--surface);
             box-shadow: var(--shadow);
-            backdrop-filter: blur(14px);
         }
 
         .panel-heading {
             padding: 25px 26px 19px;
-            border-bottom: 1px solid rgba(255, 255, 255, .07);
+            border-bottom: 1px solid var(--border);
+            background: #fbfcf8;
         }
 
         .section-kicker {
@@ -173,6 +171,7 @@
 
         h2 {
             margin-bottom: 0;
+            color: #174b31;
             font-family: Georgia, "Times New Roman", serif;
             font-size: 1.55rem;
             font-weight: 400;
@@ -189,7 +188,7 @@
         label {
             display: block;
             margin-bottom: 8px;
-            color: #e5e3d9;
+            color: #405748;
             font-size: .88rem;
             font-weight: 600;
         }
@@ -200,11 +199,11 @@
             width: 100%;
             min-height: 46px;
             padding: 12px 13px;
-            border: 1px solid rgba(255, 255, 255, .13);
+            border: 1px solid #d7e2d5;
             border-radius: 10px;
             outline: none;
             color: var(--text);
-            background-color: rgba(8, 15, 12, .75);
+            background-color: #ffffff;
             font: inherit;
         }
 
@@ -215,14 +214,14 @@
 
         input::placeholder,
         textarea::placeholder {
-            color: #829087;
+            color: #96a098;
         }
 
         input:focus,
         textarea:focus,
         select:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(211, 183, 123, .12);
+            box-shadow: 0 0 0 4px rgba(53, 91, 69, .12);
         }
 
         input[type="file"] {
@@ -233,14 +232,15 @@
 
         select option {
             color: var(--text);
-            background: #192720;
+            background: #ffffff;
         }
 
         .category-fields {
             margin: 22px 0;
             padding: 18px;
-            border: 1px solid rgba(211, 183, 123, .2);
+            border: 1px solid var(--border);
             border-radius: 12px;
+            background: #fbfcf8;
         }
 
         .category-fields[hidden] {
@@ -249,7 +249,7 @@
 
         .category-fields h3 {
             margin: 0 0 18px;
-            color: var(--primary-light);
+            color: var(--primary);
             font-family: Georgia, "Times New Roman", serif;
             font-weight: 400;
         }
@@ -263,8 +263,8 @@
             padding: 10px 17px;
             border: 1px solid transparent;
             border-radius: 10px;
-            color: #182019;
-            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: #ffffff;
+            background: var(--primary);
             font: inherit;
             font-size: .9rem;
             font-weight: 700;
@@ -303,13 +303,13 @@
         th,
         td {
             padding: 15px 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, .07);
+            border-bottom: 1px solid #edf0eb;
             vertical-align: middle;
         }
 
         th {
-            color: var(--primary-light);
-            background: rgba(211, 183, 123, .06);
+            color: #405748;
+            background: #f1f5ee;
             font-size: .7rem;
             letter-spacing: .1em;
             text-transform: uppercase;
@@ -317,9 +317,18 @@
         }
 
         td {
-            color: #e4e6df;
+            color: var(--text);
             font-size: .87rem;
             line-height: 1.5;
+        }
+
+        tbody tr {
+            background: #ffffff;
+            transition: background-color .2s;
+        }
+
+        tbody tr:hover {
+            background: #f8faf6;
         }
 
         tbody tr:last-child td {
@@ -328,7 +337,7 @@
 
         .product-name {
             min-width: 130px;
-            color: var(--text);
+            color: #174b31;
             font-weight: 650;
         }
 
@@ -347,7 +356,7 @@
         }
 
         .no-image {
-            color: #8f9b91;
+            color: var(--muted);
             font-size: .8rem;
             white-space: nowrap;
         }
@@ -355,10 +364,10 @@
         .category-pill {
             display: inline-block;
             padding: 6px 10px;
-            border: 1px solid rgba(169, 209, 174, .2);
+            border: 1px solid #d8e5d4;
             border-radius: 999px;
             color: var(--success);
-            background: rgba(169, 209, 174, .08);
+            background: #edf4e8;
             font-size: .77rem;
             white-space: nowrap;
         }
@@ -376,10 +385,10 @@
             justify-content: center;
             margin: 3px;
             padding: 7px 10px;
-            border: 1px solid rgba(211, 183, 123, .3);
+            border: 1px solid #cadac6;
             border-radius: 8px;
-            color: var(--primary-light);
-            background: rgba(211, 183, 123, .07);
+            color: var(--primary);
+            background: #f4f8f2;
             font: inherit;
             font-size: .77rem;
             text-decoration: none;
@@ -387,9 +396,9 @@
         }
 
         .delete-button {
-            border-color: rgba(229, 132, 124, .27);
-            color: #efa19a;
-            background: rgba(229, 132, 124, .07);
+            border-color: #e8c1bd;
+            color: var(--danger);
+            background: #fff7f5;
         }
 
         .form-eliminar {
@@ -406,8 +415,8 @@
 
         footer {
             padding: 22px 0 28px;
-            border-top: 1px solid rgba(255, 255, 255, .08);
-            color: #89978d;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
             font-size: .82rem;
             text-align: center;
         }
