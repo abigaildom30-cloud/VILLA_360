@@ -2,6 +2,8 @@ import json
 
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.db.models import Avg, Count
 from django.http import JsonResponse
@@ -54,12 +56,16 @@ def registro_view(request):
     if request.method == "POST":
         username = request.POST.get("username", "").strip()
         email = request.POST.get("email", "").strip()
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
         password = request.POST.get("password", "")
         confirm_password = request.POST.get("confirm_password", "")
 
         datos = {
             "username": username,
             "email": email,
+            "first_name": first_name,
+            "last_name": last_name,
         }
 
         if not username or not email or not password or not confirm_password:
@@ -68,7 +74,7 @@ def registro_view(request):
                 "registro.html",
                 {
                     **datos,
-                    "error": "Completa todos los campos.",
+                    "error": "Completa todos los campos obligatorios.",
                 },
             )
 
@@ -96,6 +102,8 @@ def registro_view(request):
             User.objects.create_user(
                 username=username,
                 email=email,
+                first_name=first_name,
+                last_name=last_name,
                 password=password,
             )
         except IntegrityError:
@@ -115,16 +123,23 @@ def registro_view(request):
 
 def admin_login(request):
     if request.method == "POST":
-        username = request.POST.get("username", "")
+        username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
 
-        if username == "ADMIN" and password == "17_AWAR1":
+        user = authenticate(
+            request,
+            username=username,
+            password=password,
+        )
+
+        if user is not None and user.is_staff:
+            login(request, user)
             return redirect("admin_panel")
 
         return render(
             request,
             "admin_login.html",
-            {"error": "Acceso denegado"},
+            {"error": "Acceso denegado. Se requiere una cuenta administradora."},
         )
 
     return render(request, "admin_login.html")
@@ -138,7 +153,12 @@ def admin_panel(request):
 
 
 def gestion_usuarios(request):
-    usuarios = User.objects.all().prefetch_related("calificaciones")
+    usuarios = (
+        User.objects
+        .all()
+        .prefetch_related("calificaciones")
+        .order_by("username")
+    )
 
     conteos = {
         fila["valor"]: fila["cantidad"]
@@ -194,9 +214,84 @@ def editar_usuario(request, usuario_id):
     usuario = get_object_or_404(User, id=usuario_id)
 
     if request.method == "POST":
-        usuario.username = request.POST.get("username", "").strip()
-        usuario.email = request.POST.get("email", "").strip()
+        username = request.POST.get("username", "").strip()
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        email = request.POST.get("email", "").strip()
+        password = request.POST.get("password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+
+        datos_formulario = {
+            "username": username,
+            "first_name": first_name,
+            "last_name": last_name,
+            "email": email,
+        }
+
+        if not username or not email:
+            return render(
+                request,
+                "editar_usuario.html",
+                {
+                    "usuario": usuario,
+                    "datos_formulario": datos_formulario,
+                    "error": "El nombre de usuario y el correo son obligatorios.",
+                },
+            )
+
+        nombre_ya_usado = (
+            User.objects
+            .filter(username__iexact=username)
+            .exclude(id=usuario.id)
+            .exists()
+        )
+
+        if nombre_ya_usado:
+            return render(
+                request,
+                "editar_usuario.html",
+                {
+                    "usuario": usuario,
+                    "datos_formulario": datos_formulario,
+                    "error": "Ese nombre de usuario ya está registrado.",
+                },
+            )
+
+        # La contraseña solo se modifica si se escribió en el formulario.
+        if password or confirm_password:
+            if password != confirm_password:
+                return render(
+                    request,
+                    "editar_usuario.html",
+                    {
+                        "usuario": usuario,
+                        "datos_formulario": datos_formulario,
+                        "error": "Las contraseñas no coinciden.",
+                    },
+                )
+
+            try:
+                validate_password(password, user=usuario)
+            except ValidationError as error:
+                return render(
+                    request,
+                    "editar_usuario.html",
+                    {
+                        "usuario": usuario,
+                        "datos_formulario": datos_formulario,
+                        "error": " ".join(error.messages),
+                    },
+                )
+
+            # set_password aplica el hash seguro de Django.
+            usuario.set_password(password)
+
+        usuario.username = username
+        usuario.first_name = first_name
+        usuario.last_name = last_name
+        usuario.email = email
         usuario.save()
+
         return redirect("gestion_usuarios")
 
     return render(
@@ -250,10 +345,15 @@ def editar_producto(request, producto_id):
     producto = get_object_or_404(Producto, id=producto_id)
 
     if request.method == "POST":
-        producto.nombre = request.POST.get("nombre", "").strip()
-        producto.descripcion = request.POST.get("descripcion", "").strip()
+        producto.nombre = request.POST.get(
+            "nombre",
+            producto.nombre,
+        ).strip()
+        producto.descripcion = request.POST.get(
+            "descripcion",
+            producto.descripcion,
+        ).strip()
 
-        # Permite cambiar la categoría al editar.
         categorias_validas = {
             "turismo",
             "hospedaje",
@@ -267,7 +367,6 @@ def editar_producto(request, producto_id):
         if categoria in categorias_validas:
             producto.categoria = categoria
 
-        # Solo reemplaza la imagen si se seleccionó una nueva.
         imagen_nueva = request.FILES.get("imagen")
         if imagen_nueva:
             producto.imagen = imagen_nueva
@@ -291,8 +390,14 @@ def editar_producto(request, producto_id):
                 "artesano",
                 request.POST.get("artesana", ""),
             ).strip()
-            producto.experiencia = request.POST.get("experiencia", "").strip()
-            producto.elaboracion = request.POST.get("elaboracion", "").strip()
+            producto.experiencia = request.POST.get(
+                "experiencia",
+                "",
+            ).strip()
+            producto.elaboracion = request.POST.get(
+                "elaboracion",
+                "",
+            ).strip()
             producto.direccion = direccion
 
         elif producto.categoria == "hospedaje":
@@ -300,12 +405,17 @@ def editar_producto(request, producto_id):
                 "tarifa_aproximada",
                 "",
             ).strip()
-            producto.habitaciones = request.POST.get("habitaciones", "").strip()
-            producto.servicios = request.POST.get("servicios", "").strip()
+            producto.habitaciones = request.POST.get(
+                "habitaciones",
+                "",
+            ).strip()
+            producto.servicios = request.POST.get(
+                "servicios",
+                "",
+            ).strip()
             producto.direccion = direccion
 
         else:
-            # Gastronomía y categorías sin campos adicionales.
             producto.artesana = ""
             producto.experiencia = ""
             producto.elaboracion = ""
@@ -359,7 +469,10 @@ def configuracion(request):
     return render(
         request,
         "configuracion.html",
-        {"titulo": titulo, "color": color},
+        {
+            "titulo": titulo,
+            "color": color,
+        },
     )
 
 
@@ -382,7 +495,9 @@ def contacto(request):
             descripcion = request.POST.get("descripcion", "").strip()
 
             try:
-                calificacion = int(request.POST.get("calificacion", ""))
+                calificacion = int(
+                    request.POST.get("calificacion", "")
+                )
             except (TypeError, ValueError):
                 calificacion = 0
 
@@ -571,7 +686,7 @@ def calificaciones_api(request):
             "usuario_voto": usuario_voto,
         })
 
-    # POST protegido: solo usuarios autenticados pueden votar.
+    # POST: solo usuarios autenticados pueden votar.
     if not request.user.is_authenticated:
         return JsonResponse(
             {"error": "Debes iniciar sesión para calificar."},

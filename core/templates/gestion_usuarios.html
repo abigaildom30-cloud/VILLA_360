@@ -53,7 +53,7 @@
         }
 
         .page-shell {
-            width: min(1100px, calc(100% - 40px));
+            width: min(1380px, calc(100% - 40px));
             margin: 0 auto;
         }
 
@@ -219,7 +219,6 @@
             font-size: .88rem;
         }
 
-        /* Resumen general de calificaciones */
         .rating-summary {
             display: grid;
             grid-template-columns: minmax(150px, .7fr) minmax(260px, 1.3fr);
@@ -299,7 +298,6 @@
             text-align: center;
         }
 
-        /* Tabla */
         .table-wrap {
             overflow-x: auto;
         }
@@ -312,7 +310,7 @@
 
         th,
         td {
-            padding: 17px 22px;
+            padding: 17px 16px;
             border-bottom: 1px solid #edf0eb;
             vertical-align: middle;
         }
@@ -320,16 +318,16 @@
         th {
             color: var(--green-dark);
             background: var(--surface-soft);
-            font-size: .7rem;
+            font-size: .68rem;
             font-weight: 750;
-            letter-spacing: .1em;
+            letter-spacing: .08em;
             text-transform: uppercase;
             white-space: nowrap;
         }
 
         td {
             color: var(--text);
-            font-size: .9rem;
+            font-size: .88rem;
         }
 
         tbody tr {
@@ -347,7 +345,7 @@
 
         .user-cell {
             display: flex;
-            min-width: 180px;
+            min-width: 150px;
             align-items: center;
             gap: 12px;
             color: var(--green-dark);
@@ -369,9 +367,34 @@
             text-transform: uppercase;
         }
 
-        .email-cell {
+        .email-cell,
+        .datetime-cell {
             color: var(--muted);
             overflow-wrap: anywhere;
+        }
+
+        .datetime-cell {
+            min-width: 140px;
+            white-space: nowrap;
+        }
+
+        .status-active,
+        .status-inactive {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 750;
+        }
+
+        .status-active {
+            color: #355b45;
+            background: #edf4e8;
+        }
+
+        .status-inactive {
+            color: #b95d55;
+            background: #fff1ef;
         }
 
         .rating-list {
@@ -537,7 +560,7 @@
 
         @media (max-width: 650px) {
             .page-shell {
-                width: min(100% - 24px, 1100px);
+                width: min(100% - 24px, 1380px);
             }
 
             .topbar {
@@ -622,7 +645,6 @@
                 </p>
             </section>
 
-            <!-- Resumen general de calificaciones -->
             <section class="panel" aria-labelledby="ratings-title">
                 <div class="panel-heading">
                     <div>
@@ -699,14 +721,13 @@
                 {% endif %}
             </section>
 
-            <!-- Tabla de usuarios -->
             <section class="panel" aria-labelledby="users-title">
                 <div class="panel-heading">
                     <div>
                         <p class="section-kicker">Directorio</p>
                         <h2 id="users-title">Usuarios registrados</h2>
                         <p class="panel-caption">
-                            Información, calificaciones y acciones
+                            Información, actividad y calificaciones
                             de las cuentas de usuario.
                         </p>
                     </div>
@@ -717,8 +738,12 @@
                         <thead>
                             <tr>
                                 <th scope="col">Usuario</th>
+                                <th scope="col">Nombre completo</th>
                                 <th scope="col">Correo electrónico</th>
-                                <th scope="col">Calificaciones de hospedaje</th>
+                                <th scope="col">Fecha de registro</th>
+                                <th scope="col">Último acceso</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Calificaciones</th>
                                 <th scope="col">Acciones</th>
                             </tr>
                         </thead>
@@ -729,14 +754,42 @@
                                     <td>
                                         <div class="user-cell">
                                             <span class="user-avatar" aria-hidden="true">
-                                                {{ usuario.username|first }}
+                                                {{ usuario.username|first|upper }}
                                             </span>
                                             <span>{{ usuario.username }}</span>
                                         </div>
                                     </td>
 
+                                    <td>
+                                        {% if usuario.get_full_name %}
+                                            {{ usuario.get_full_name }}
+                                        {% else %}
+                                            Sin nombre registrado
+                                        {% endif %}
+                                    </td>
+
                                     <td class="email-cell">
                                         {{ usuario.email|default:"Sin correo registrado" }}
+                                    </td>
+
+                                    <td class="datetime-cell">
+                                        {{ usuario.date_joined|date:"d/m/Y H:i" }}
+                                    </td>
+
+                                    <td class="datetime-cell">
+                                        {% if usuario.last_login %}
+                                            {{ usuario.last_login|date:"d/m/Y H:i" }}
+                                        {% else %}
+                                            Nunca ha iniciado sesión
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if usuario.is_active %}
+                                            <span class="status-active">Activo</span>
+                                        {% else %}
+                                            <span class="status-inactive">Inactivo</span>
+                                        {% endif %}
                                     </td>
 
                                     <td>
@@ -753,7 +806,7 @@
                                                                 {% elif calificacion.item_id == "posada-victoria" %}
                                                                     Posada Victoria
                                                                 {% elif calificacion.item_id|slice:":9" == "producto-" %}
-                                                                    Hospedaje local ({{ calificacion.item_id }})
+                                                                    Hospedaje local
                                                                 {% else %}
                                                                     {{ calificacion.item_id }}
                                                                 {% endif %}
@@ -799,7 +852,7 @@
                                 </tr>
                             {% empty %}
                                 <tr>
-                                    <td colspan="4" class="empty-state">
+                                    <td colspan="8" class="empty-state">
                                         <span class="empty-icon" aria-hidden="true">✦</span>
                                         <strong>Aún no hay usuarios registrados</strong>
                                         <br>
@@ -817,11 +870,15 @@
             <p>© 2026 Villa 360 · Panel de Administración</p>
         </footer>
     </div>
+
+    <script>
+        document.querySelectorAll(".rating-bar-fill").forEach(barra => {
+            const porcentaje =
+                Number(barra.dataset.porcentaje) || 0;
+
+            barra.style.width =
+                `${Math.max(0, Math.min(100, porcentaje))}%`;
+        });
+    </script>
 </body>
-<script>
-    document.querySelectorAll(".rating-bar-fill").forEach(barra => {
-        const porcentaje = Number(barra.dataset.porcentaje) || 0;
-        barra.style.width = `${Math.max(0, Math.min(100, porcentaje))}%`;
-    });
-</script>
 </html>

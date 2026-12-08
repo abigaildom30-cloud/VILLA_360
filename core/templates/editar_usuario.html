@@ -211,6 +211,35 @@
             box-shadow: 0 0 0 3px rgba(53, 91, 69, .12);
         }
 
+        .field-help {
+            display: block;
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: .8rem;
+            line-height: 1.5;
+        }
+
+        .password-section {
+            margin-top: 26px;
+            padding: 20px;
+            border: 1px solid #e7e9df;
+            border-radius: 12px;
+            background: #fafbf7;
+        }
+
+        .password-section h3 {
+            margin: 0 0 6px;
+            color: var(--green-dark);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.15rem;
+        }
+
+        .password-section > p {
+            margin-bottom: 18px;
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
         .form-actions {
             display: flex;
             flex-wrap: wrap;
@@ -319,6 +348,10 @@
                 padding: 20px;
             }
 
+            .password-section {
+                padding: 16px;
+            }
+
             .form-actions {
                 align-items: stretch;
                 flex-direction: column;
@@ -347,8 +380,8 @@
                 <p class="eyebrow">Administración de cuentas</p>
                 <h1 id="page-title">Editar usuario</h1>
                 <p class="hero-description">
-                    Actualiza el nombre de usuario o el correo electrónico
-                    de esta cuenta.
+                    Actualiza los datos de la cuenta o establece una
+                    nueva contraseña para el usuario.
                 </p>
             </section>
 
@@ -363,7 +396,9 @@
 
                 <div class="form-content">
                     {% if error %}
-                        <p class="form-error" role="alert">{{ error }}</p>
+                        <p class="form-error" role="alert">
+                            {{ error }}
+                        </p>
                     {% endif %}
 
                     <form method="POST">
@@ -394,8 +429,48 @@
                             >
                         </div>
 
+                        <section class="password-section">
+                            <h3>Restablecer contraseña</h3>
+                            <p>
+                                Completa los dos campos únicamente si deseas
+                                cambiar la contraseña actual.
+                            </p>
+
+                            <div class="field">
+                                <label for="password">
+                                    Nueva contraseña
+                                </label>
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                >
+                                <small class="field-help">
+                                    Déjala vacía para conservar la contraseña actual.
+                                </small>
+                            </div>
+
+                            <div class="field">
+                                <label for="confirm_password">
+                                    Confirmar nueva contraseña
+                                </label>
+                                <input
+                                    type="password"
+                                    id="confirm_password"
+                                    name="confirm_password"
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                >
+                            </div>
+                        </section>
+
                         <div class="form-actions">
-                            <button class="button button-primary" type="submit">
+                            <button
+                                class="button button-primary"
+                                type="submit"
+                            >
                                 Guardar cambios
                             </button>
 
@@ -421,7 +496,10 @@
                             asociadas.
                         </p>
 
-                        <button class="button button-danger" type="submit">
+                        <button
+                            class="button button-danger"
+                            type="submit"
+                        >
                             Eliminar usuario
                         </button>
                     </form>
