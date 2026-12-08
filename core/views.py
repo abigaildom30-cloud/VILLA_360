@@ -120,27 +120,21 @@ def registro_view(request):
 
     return render(request, "registro.html")
 
-
 def admin_login(request):
     if request.method == "POST":
-        username = request.POST.get("username", "").strip()
+        username = request.POST.get("username", "")
         password = request.POST.get("password", "")
 
-        user = authenticate(
-            request,
-            username=username,
-            password=password,
-        )
-
-        if user is not None and user.is_staff:
-            login(request, user)
+        if username == "ADMIN" and password == "17_AWAR1":
             return redirect("admin_panel")
 
         return render(
             request,
             "admin_login.html",
-            {"error": "Acceso denegado. Se requiere una cuenta administradora."},
+            {"error": "Acceso denegado"},
         )
+
+    return render(request, "admin_login.html")
 
     return render(request, "admin_login.html")
 
